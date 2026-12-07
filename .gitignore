@@ -1,0 +1,15 @@
+target/
+.env
+.env.*
+!.env.example
+*.log
+*.iml
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+*.mv.db
+*.trace.db
+http-client.private.env.json
+.http-client/
