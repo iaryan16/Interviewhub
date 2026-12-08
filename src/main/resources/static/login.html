@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · InterviewHub</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/auth.js"></script>
+</head>
+<body class="auth">
+<main class="panel login">
+  <div class="brand">InterviewHub</div>
+  <h1>Welcome back</h1>
+  <form id="auth">
+    <label hidden>Name<input name="name" maxlength="80" autocomplete="name" disabled required></label>
+    <label>Email<input type="email" name="email" maxlength="254" autocomplete="email" required></label>
+    <label>Password<input type="password" name="password" minlength="8" maxlength="72" autocomplete="current-password" required></label>
+    <label hidden>Role<select name="role" disabled>
+      <option value="CANDIDATE">Candidate</option><option value="INTERVIEWER">Interviewer</option>
+    </select></label>
+    <button>Sign in</button>
+    <div role="alert"></div>
+  </form>
+  <button class="link" id="switch">Create an account</button>
+</main>
+</body></html>
