@@ -6,5 +6,15 @@
 </head><body>
 <header><div class="brand">InterviewHub</div><button id="logout" class="secondary">Sign out</button></header>
 <main class="dashboard"><h1 id="welcome"></h1>
+<section class="panel" id="create" hidden>
+  <h2>Start an interview</h2>
+  <p>Create a private room, then share its code with your candidate.</p>
+  <button>Create room</button>
+</section>
+<form class="panel" id="join" hidden>
+  <h2>Join an interview</h2>
+  <label>Room code<input name="code" placeholder="Enter 8 characters" maxlength="8" minlength="8" required></label>
+  <button>Join room</button>
+</form>
 <div role="alert"></div>
 </main></body></html>
