@@ -3,6 +3,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Room · InterviewHub</title>
   <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/room.css">
   <script type="module" src="/js/room.js"></script>
 </head><body>
 <header>
@@ -12,4 +13,18 @@
   <button class="danger" id="end" hidden>End interview</button>
 </header>
 <div role="alert"></div>
+<main id="workspace" hidden>
+  <section class="call">
+    <div class="videos">
+      <figure><video id="remote" autoplay playsinline></video><figcaption>Peer</figcaption></figure>
+      <figure><video id="local" autoplay playsinline muted></video><figcaption>You</figcaption></figure>
+    </div>
+    <div class="controls">
+      <button id="mic" class="secondary" disabled>Mute</button>
+      <button id="camera" class="secondary" disabled>Camera off</button>
+      <button id="play" hidden>Play audio</button>
+    </div>
+    <small id="mediaStatus"></small>
+  </section>
+</main>
 </body></html>

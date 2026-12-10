@@ -1,0 +1,14 @@
+header { padding:.75rem 1.5rem }
+header .brand { margin-right:auto }
+#status { font-size:.9rem; color:var(--accent) }
+[role=alert] { padding:.6rem 1.4rem; background:#381e28 }
+#workspace { padding:1rem; display:grid; gap:1rem }
+.call { display:flex; flex-direction:column; min-height:0; gap:.75rem }
+.videos { display:grid; grid-template-columns:1fr 1fr; gap:.5rem }
+figure { margin:0; position:relative; border-radius:12px; overflow:hidden; background:#07090d; border:1px solid var(--line); aspect-ratio:4/3 }
+video { display:block; width:100%; height:100%; object-fit:cover }
+#local { transform:scaleX(-1) }
+figcaption { position:absolute; bottom:.4rem; left:.4rem; border-radius:5px; padding:.15rem .4rem; background:#0a0d13cc; font-size:.78rem }
+.controls { display:flex; gap:.45rem; flex-wrap:wrap }
+.controls button { flex:auto; font-size:.85rem; padding:.55rem }
+#mediaStatus:empty { display:none }
