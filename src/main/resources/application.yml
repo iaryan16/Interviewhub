@@ -9,6 +9,11 @@ spring:
       ddl-auto: validate
 
 app:
+  webrtc:
+    stun-url: ${STUN_URL:}
+    turn-url: ${TURN_URL:}
+    turn-username: ${TURN_USERNAME:}
+    turn-credential: ${TURN_CREDENTIAL:}
   jwt:
     secret: ${JWT_SECRET:}
     expiration-ms: ${JWT_EXPIRATION_MS:7200000}
