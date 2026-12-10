@@ -12,7 +12,7 @@ import static org.mockito.Mockito.*;
 
 class RoomServiceTest {
     private final RoomRepository rooms = mock(RoomRepository.class);
-    private final RoomService service = new RoomService(rooms);
+    private final RoomService service = new RoomService(rooms, event -> {});
     private final UserPrincipal owner = new UserPrincipal(1, "Mira", Role.INTERVIEWER);
     private final UserPrincipal candidate = new UserPrincipal(2, "Kai", Role.CANDIDATE);
     private final Room room = new Room("ABCD2345", owner.id());

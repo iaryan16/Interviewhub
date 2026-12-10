@@ -22,6 +22,9 @@ public class RoomService {
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private final SecureRandom random = new SecureRandom();
     private final RoomRepository rooms;
+    private final org.springframework.context.ApplicationEventPublisher events;
+
+    public record RoomEnded(long id) {}
 
     public RoomResponse create(UserPrincipal user) {
         requireRole(user, Role.INTERVIEWER);
@@ -66,6 +69,7 @@ public class RoomService {
         }
         if (room.getStatus() != RoomStatus.ENDED) {
             room.end();
+            events.publishEvent(new RoomEnded(id));
             log.info("Ended room {}", id);
         }
         return RoomResponse.from(room);
