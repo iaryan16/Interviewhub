@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>InterviewHub loopback check</title>
+<h1>Two-peer media test</h1><p id="result">Starting…</p>
+<video autoplay muted playsinline></video><video autoplay muted playsinline></video>
+<script type="module">
+import {createPeer} from '/js/webrtc.js';
+import {connect} from '/js/signaling.js';
+
+const result = document.querySelector('#result');
+const videos = [...document.querySelectorAll('video')];
+const sockets = [];
+const streams = [];
+const peers = [];
+const timers = [];
+async function post(path, data, account) {
+  const headers = {'Content-Type':'application/json'};
+  if (account) headers.Authorization = 'Bearer ' + account.token;
+  const response = await fetch('/api/' + path, {method:'POST', headers, body:JSON.stringify(data)});
+  if (!response.ok) throw Error(path + ' failed with ' + response.status);
+  return response.json();
+}
+function register(role) {
+  return post('auth/register', {name:'Loopback', email:crypto.randomUUID()+'@example.org',
+    password:crypto.randomUUID(), role});
+}
+function synthetic(color) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  timers.push(setInterval(() => {
+    ctx.fillStyle = color;
+    ctx.fillRect(0,0,300,150);
+    ctx.fillStyle = 'white';
+    ctx.fillRect(Date.now()/10 % 270,60,30,30);
+  }, 100));
+  return canvas.captureStream(10);
+}
+async function test() {
+  const owner = await register('INTERVIEWER');
+  const guest = await register('CANDIDATE');
+  const room = await post('rooms', {}, owner);
+  await post('rooms/join/' + room.code, {}, guest);
+  const fail = e => { result.textContent = 'Failed · ' + e.message; };
+  for (const [i,account] of [owner, guest].entries()) {
+    const stream = synthetic(i ? 'teal' : 'navy');
+    streams.push(stream);
+    const peer = createPeer({iceServers:[]},stream,videos[i],(type,data) => sockets[i].send(type,data),()=>{});
+    peers.push(peer);
+    sockets.push(connect(room.id, account.token, peer.receive, () => {}, fail));
+  }
+  for (let i=0;i<100;i++) {
+    await new Promise(done => setTimeout(done,200));
+    if (videos.every(v => v.videoWidth && v.currentTime > .2)) {
+      result.textContent = 'Passed · two peer connections decoded video in both directions';
+      await post('rooms/' + room.id + '/end', {}, owner);
+      return;
+    }
+  }
+  throw Error('Timed out waiting for both video tracks · ' + result.textContent);
+}
+test().catch(e => {result.textContent = e.message}).finally(() => {
+  sockets.forEach(s => s.close());
+  peers.forEach(p => p.reset());
+  streams.forEach(s => s.getTracks().forEach(t => t.stop()));
+  timers.forEach(clearInterval);
+});
+</script></html>
