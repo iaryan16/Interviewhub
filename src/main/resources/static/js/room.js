@@ -1,5 +1,7 @@
 import { api, user, logout } from './api.js';
 import { connect } from './signaling.js';
+import { createEditor } from './editor.js';
+import { createChat } from './chat.js';
 import { createPeer, localMedia } from './webrtc.js';
 
 if (!user) logout();
@@ -32,10 +34,21 @@ async function enter() {
   const send = (type, data) => socket.send(type, data);
   const update = state => { status.textContent = state === 'waiting' ? 'Waiting for peer' : 'Media · ' + state; };
   const peer = createPeer(config, stream, remote, send, update);
+  const editor = createEditor(send, user.id, showError);
+  const chat = createChat(send);
   const receive = async message => {
+    if (message.type === 'chat') return chat.receive(message.data);
+    if (message.type === 'code' || message.type === 'lang') return editor.receive(message);
+    if (message.type === 'ready') {
+      editor.snapshot();
+      chat.enable(true);
+    }
+    if (message.type === 'offer') chat.enable(true);
+    if (message.type === 'peer-left') chat.enable(false);
     await peer.receive(message);
   };
   function stop() {
+    chat.enable(false);
     peer.reset();
     stream.getTracks().forEach(track => track.stop());
   }
