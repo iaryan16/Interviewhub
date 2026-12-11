@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Collaboration test</title>
+<link rel="stylesheet" href="/css/styles.css"><link rel="stylesheet" href="/css/room.css">
+<h1>Checking editor and chat…</h1>
+<script type="module">
+import {createEditor} from '/js/editor.js';
+import {createChat} from '/js/chat.js';
+const title = document.querySelector('h1');
+const template = new DOMParser().parseFromString(await (await fetch('/room.html')).text(), 'text/html');
+const sides = [];
+let sends = 0;
+const fail = message => { throw Error(message); };
+for (let i=0; i<2; i++) {
+  const root = template.querySelector('#workspace').cloneNode(true);
+  root.hidden = false;
+  document.body.append(root);
+  function send(type, data) {
+    sends++;
+    const other = sides[1-i];
+    if (type === 'chat') other.chat.receive(data);
+    else other.editor.receive({type,data});
+    return true;
+  }
+  const editor = createEditor(send, i+1, fail, root);
+  const chat = createChat(send, root);
+  chat.enable(true);
+  sides.push({root, editor, chat});
+}
+
+const delay = ms => new Promise(done => setTimeout(done, ms));
+async function run() {
+  for (let i=0; i<100 && sides[0].root.querySelector('#editorInfo').textContent.startsWith('Loading'); i++)
+    await delay(100);
+  for (const [i, side] of sides.entries()) {
+    const other = sides[1-i];
+    const language = side.root.querySelector('select');
+    language.value = i ? 'java' : 'python';
+    language.dispatchEvent(new Event('change'));
+    if (other.editor.language() !== language.value) fail('Language not shared');
+    const input = side.root.querySelector('#chat input');
+    input.value = '<b>plain text</b>';
+    side.root.querySelector('#chat').requestSubmit();
+    if (other.root.querySelector('#messages b') || !other.root.querySelector('#messages').textContent.includes('<b>'))
+      fail('Chat rendering failed');
+    const content = 'sample ' + i;
+    const before = sends;
+    for (const text of ['first',content]) {
+      if (window.monaco?.editor?.getModels().length === 2) window.monaco.editor.getModels()[i].setValue(text);
+      else {
+        const area = side.root.querySelector('#editor textarea');
+        area.value = text;
+        area.dispatchEvent(new Event('input'));
+      }
+    }
+    await delay(800);
+    if (other.editor.value() !== content || sends !== before + 1) fail('Debounce or echo guard failed');
+  }
+  title.textContent = 'Passed · ' + sides[0].root.querySelector('#editorInfo').textContent + ' · two-way edits, debounce, language and chat';
+}
+run().catch(e => {title.textContent = e.message});
+</script></html>

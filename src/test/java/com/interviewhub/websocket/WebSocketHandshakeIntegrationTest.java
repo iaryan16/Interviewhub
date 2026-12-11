@@ -51,6 +51,11 @@ class WebSocketHandshakeIntegrationTest extends LiveServerTest {
         String offer = "{\"type\":\"offer\",\"data\":{\"sdp\":\"example\"}}";
         a.sendText(offer, true).join();
         assertThat(second.next()).isEqualTo(offer);
+        for (String type : new String[]{"chat", "lang", "code"}) {
+            String payload = "{\"type\":\"" + type + "\",\"data\":{\"message\":\"hello\"}}";
+            b.sendText(payload, true).join();
+            assertThat(first.next()).isEqualTo(payload);
+        }
         b.sendClose(1000, "leaving").join();
         assertThat(first.next()).isEqualTo("{\"type\":\"peer-left\"}");
         Inbox rejoined = new Inbox();
