@@ -33,7 +33,8 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
             SignalMessage message = mapper.readValue(frame.getPayload(), SignalMessage.class);
             // Only the server can announce ready or peer-left. Ignore forged lifecycle events.
             if (message != null && message.type() != null && CLIENT_TYPES.contains(message.type())
-                    && message.data() != null && !message.data().isNull()) {
+                    && message.data() != null && !message.data().isNull()
+                    && !message.data().has("result")) {
                 registry.relay(session, new TextMessage(mapper.writeValueAsString(message)));
             }
         } catch (JsonProcessingException invalid) {

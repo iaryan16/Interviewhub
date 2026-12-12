@@ -1,6 +1,10 @@
 package com.interviewhub.websocket;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.interviewhub.dto.execution.RunResponse;
 import com.interviewhub.security.UserPrincipal;
+import lombok.RequiredArgsConstructor;
 import com.interviewhub.service.RoomService.RoomEnded;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -14,7 +18,23 @@ import java.util.function.BooleanSupplier;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class RoomSessionRegistry {
+    private final ObjectMapper mapper;
+
+    public void shareResult(long id, long author, RunResponse result) {
+        var members = sessions.get(id);
+        if (members == null) return;
+        try {
+            var message = new SignalMessage("code", mapper.valueToTree(Map.of("result", result)));
+            var frame = new TextMessage(mapper.writeValueAsString(message));
+            members.forEach(s -> {
+                if (user(s).id() != author) send(s, frame);
+            });
+        } catch (JsonProcessingException ex) {
+            log.warn("Could not share result in room {}", id);
+        }
+    }
     private final ConcurrentHashMap<Long, Set<WebSocketSession>> sessions = new ConcurrentHashMap<>();
 
     static long roomId(WebSocketSession session) {
