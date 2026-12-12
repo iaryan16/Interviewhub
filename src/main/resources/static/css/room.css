@@ -35,3 +35,11 @@ figcaption { position:absolute; bottom:.4rem; left:.4rem; border-radius:5px; pad
   header { padding:.75rem; gap:.6rem }
   header .brand { flex-basis:100% }
 }
+
+#run { margin-left:auto; padding:.48rem 1rem }
+.console { display:grid; grid-template-columns:35% minmax(0,1fr); gap:1rem; border-top:1px solid var(--line); padding:1rem }
+.console label,.console section { display:grid; gap:.5rem; grid-template-rows:auto 115px }
+.console h2,.console label { font-size:.88rem; font-weight:600; color:var(--muted) }
+.console textarea,.console pre { resize:none; margin:0; padding:.65rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.45 Consolas,monospace }
+#output { background:var(--bg); border-radius:8px; color:#dde7f4 }
+@media (max-width:500px) { #editorInfo { display:none } }

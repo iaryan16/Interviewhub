@@ -2,6 +2,7 @@ import { api, user, logout } from './api.js';
 import { connect } from './signaling.js';
 import { createEditor } from './editor.js';
 import { createChat } from './chat.js';
+import { setupExecution } from './execution.js';
 import { createPeer, localMedia } from './webrtc.js';
 
 if (!user) logout();
@@ -36,8 +37,10 @@ async function enter() {
   const peer = createPeer(config, stream, remote, send, update);
   const editor = createEditor(send, user.id, showError);
   const chat = createChat(send);
+  const display = setupExecution(roomId, editor);
   const receive = async message => {
     if (message.type === 'chat') return chat.receive(message.data);
+    if (message.type === 'code' && message.data?.result) return display(message.data.result);
     if (message.type === 'code' || message.type === 'lang') return editor.receive(message);
     if (message.type === 'ready') {
       editor.snapshot();

@@ -21,8 +21,13 @@
         <option value="javascript">JavaScript</option><option value="cpp">C++</option>
       </select></label>
       <small id="editorInfo">Loading editor…</small>
+      <button id="run">Run code</button>
     </div>
-    <div id="editor"><textarea aria-label="Source code" spellcheck="false"></textarea></div>
+    <div id="editor"><textarea aria-label="Source code" spellcheck="false" maxlength="60000"></textarea></div>
+    <div class="console">
+      <label>Standard input<textarea id="stdin" maxlength="16000" placeholder="Optional input"></textarea></label>
+      <section><h2>Output</h2><pre id="output" aria-live="polite">Run code to see results here.</pre></section>
+    </div>
   </section>
   <section class="call">
     <div class="videos">
