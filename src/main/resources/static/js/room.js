@@ -3,6 +3,7 @@ import { connect } from './signaling.js';
 import { createEditor } from './editor.js';
 import { createChat } from './chat.js';
 import { setupExecution } from './execution.js';
+import { review } from './feedback.js';
 import { createPeer, localMedia } from './webrtc.js';
 
 if (!user) logout();
@@ -24,7 +25,7 @@ async function enter() {
       location.reload();
     } catch (e) { showError(e); }
   };
-  if (room.status === 'ENDED') return;
+  if (room.status === 'ENDED') return review(room, showError);
   document.querySelector('#workspace').hidden = false;
   const remote = document.querySelector('#remote');
   const play = document.querySelector('#play');

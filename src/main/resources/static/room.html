@@ -50,4 +50,18 @@
     </section>
   </section>
 </main>
+<section id="review" class="panel" hidden>
+  <h1>Interview ended</h1>
+  <p id="summary">Your feedback is private.</p>
+  <form id="feedback" hidden>
+    <label>Rating<select name="rating" required>
+      <option value="">Choose a rating</option>
+      <option>5</option><option>4</option><option>3</option><option>2</option><option>1</option>
+    </select></label>
+    <label>Notes<textarea name="notes" maxlength="4000" rows="5"></textarea></label>
+    <label>Recommendation<input name="recommendation" maxlength="100" required></label>
+    <button>Submit feedback</button>
+  </form>
+  <a href="/dashboard.html">Back to dashboard</a>
+</section>
 </body></html>

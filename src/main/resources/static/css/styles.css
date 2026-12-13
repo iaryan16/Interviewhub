@@ -26,3 +26,12 @@ input,select,textarea { width:100%; color:var(--text) }
 .login { width:min(400px,92vw); padding:2rem; box-shadow:0 24px 70px #0003 }
 header { display:flex; align-items:center; justify-content:space-between; padding:1rem 4%; border-bottom:1px solid var(--line); gap:1rem; flex-wrap:wrap }
 .dashboard { display:grid; width:min(900px,92%); margin:4rem auto; gap:1.6rem; overflow-wrap:anywhere }
+
+.history { overflow:auto }
+.dashboard { grid-template-columns:minmax(0,1fr) }
+table { border-collapse:collapse; text-align:left; font-size:.92rem; min-width:620px }
+th,td { padding:.9rem .55rem; border-bottom:1px solid var(--line) }
+th { color:var(--muted) }
+td:last-child { text-align:right }
+td a { white-space:nowrap }
+#join input { text-transform:uppercase; letter-spacing:.06em }
