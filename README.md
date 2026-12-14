@@ -1,0 +1,177 @@
+# InterviewHub
+
+A 1:1 interview room with browser audio and video, a shared Monaco editor, chat, Judge0 CE execution and private interviewer feedback. Spring Boot serves the API, the WebSocket endpoint and the static pages on one origin.
+
+## Run with Docker Compose
+
+Install Docker with the Compose plugin or the standalone docker-compose command. Use Linux containers. In a fresh checkout, copy [.env.example](.env.example) to `.env`. Keep existing values if a local file is already present.
+
+Generate independent random secrets. This PowerShell 7 example creates the file only when missing.
+
+```powershell
+if (!(Test-Path .env)) {
+    $settings = Get-Content -Raw .env.example
+    foreach ($name in 'POSTGRES_PASSWORD','JWT_SECRET') {
+        $value = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        $settings = $settings.Replace("$name=", "$name=$value")
+    }
+    Set-Content .env $settings -Encoding utf8
+}
+```
+
+On macOS or Linux, copy the example and use the output of two independent `openssl rand -hex 32` calls for the password and signing key. The real file is ignored by Git and excluded from the Docker build.
+
+1. Set `JUDGE0_BASE_URL` in `.env` to the root of a trusted Judge0 CE service. Set its token if required. Running a program sends source and stdin to that service. Without a URL, execution responds with 503 and the rest of the platform works.
+2. Set `STUN_URL` and, for restrictive networks, the TURN settings. Use complete ICE URIs. Browsers can try local routes without either service.
+3. Run the stack from the repository root.
+
+```sh
+docker-compose up --build
+```
+
+Open [InterviewHub](http://localhost:8080/login.html). Subsequent starts can use `docker-compose up`. The equivalent plugin command is `docker compose up`. Rebuild after source changes. Compose reads the environment file when it creates containers. Use `docker-compose up -d` to apply changed settings. A restart alone reuses the old environment.
+
+PostgreSQL stays on the Compose network. The app binds to loopback. Flyway runs the three migrations after the database health check passes. Use `docker-compose ps` and `docker-compose logs app` for diagnosis. `docker-compose down` retains the named volume. Removing the volume destroys the interviews. Changing a password in the environment does not update an existing database account.
+
+## Run locally with H2
+
+Use JDK 21. The Maven wrapper downloads Maven 3.9.11 on first use. No Node installation or frontend build is required.
+
+```powershell
+.\mvnw.cmd clean verify
+.\mvnw.cmd spring-boot:run
+```
+
+On Linux and macOS use `./mvnw clean verify` and `./mvnw spring-boot:run`. Maven 3.9.11 can also run these goals directly. The default dev profile creates an in-memory H2 database, reset on restart, and generates a temporary signing key if none is supplied. Maven and Java do not automatically source Compose's `.env`. Set the desired environment variables in your terminal before starting them.
+
+For production outside Compose, set `SPRING_PROFILES_ACTIVE=prod`, the PostgreSQL connection variables and a persistent JWT secret. Launch the packaged application with `java -jar target/interviewhub-0.0.1-SNAPSHOT.jar`. Use an empty database or one already managed by the project's migrations. Hibernate validates the schema.
+
+## Try an interview
+
+1. Open two independent browser tabs or profiles. Register an interviewer and a candidate with different email addresses. The bearer token is scoped to a tab. Use a new tab opened independently if duplicating a signed-in tab copied its session storage.
+2. Create a room as interviewer and give its eight-character code to the candidate. Join from the second tab. Whoever connects first creates the WebRTC offer.
+3. Allow camera and microphone access, or dismiss the prompt for receive-only collaboration. Use headphones when testing on one device. Allowing the same camera in two tabs may fail.
+4. Type a short snippet and send a chat message. Select Python and run `print(input())` with a line of standard input. Both participants should see the same result. The Java entry class should be named Main.
+5. **Leave** disconnects this tab. Open the room again from history to rejoin. **End interview** permanently closes both sockets. Only the owner can submit or read feedback. History on the dashboard includes pending and completed rooms.
+
+## Configuration
+
+| Variable | Meaning and defaults |
+|---|---|
+| SPRING_PROFILES_ACTIVE | dev by default. Compose selects prod. Tests use test. |
+| APP_PORT | Local Compose port, default 8080. |
+| POSTGRES_HOST / POSTGRES_PORT | Defaults to localhost and 5432 for standalone prod. Compose uses service name postgres. |
+| POSTGRES_DB / POSTGRES_USER | Required for standalone prod. Compose defaults both to interviewhub. |
+| POSTGRES_PASSWORD | Required by prod and Compose. |
+| JWT_SECRET | Generate at least 32 random bytes and store as a string, for example 64 hexadecimal characters. Required by prod. |
+| JWT_EXPIRATION_MS | Token lifetime in milliseconds, default 7200000. |
+| JUDGE0_BASE_URL | Judge0 CE root without the submissions path. Blank disables execution. |
+| JUDGE0_API_KEY | Optional value for the X-Auth-Token header. Never returned to the browser. |
+| JUDGE0_TIMEOUT_MS | One deadline for submit and polling, default 15000. |
+| STUN_URL | Optional discovery URI, such as `stun:host:port`. |
+| TURN_URL | Optional relay URI, such as `turns:host:port`. |
+| TURN_USERNAME / TURN_CREDENTIAL | Credentials delivered to authenticated browsers for ICE. Use short-lived credentials in production. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Interviewer] <-->|Encrypted WebRTC media| B[Candidate]
+  A <-->|HTTP and WebSocket| App
+  B <-->|HTTP and WebSocket| App
+  subgraph App[Spring Boot]
+    Auth[JWT and membership checks] --> REST[Controllers and services]
+    Auth --> WS[Room session registry]
+    REST -->|Results and room end| WS
+    REST --> JPA[Spring Data JPA]
+  end
+  JPA --> DB[(PostgreSQL or H2)]
+  REST -->|Source and stdin| Judge[Judge0 CE]
+  A -. ICE .-> Ice[STUN and TURN]
+  B -. ICE .-> Ice
+```
+
+## Signaling sequence
+
+```mermaid
+sequenceDiagram
+  participant A as First peer
+  participant S as Spring Boot
+  participant B as Second peer
+  A->>S: WebSocket upgrade with roomId and token
+  S->>S: Verify token, room and membership
+  S-->>A: HTTP 101
+  B->>S: Upgrade after joining by code
+  S->>S: Verify and register second participant
+  S-->>B: HTTP 101
+  S-->>A: ready
+  A->>S: lang and code snapshot
+  S->>B: lang and code snapshot
+  A->>S: offer SDP
+  S->>B: offer SDP
+  B->>S: answer SDP
+  S->>A: answer SDP
+  par Trickle ICE
+    A->>S: ice
+    S->>B: ice
+  and
+    B->>S: ice
+    S->>A: ice
+  end
+  A<<->>B: Media directly or through TURN
+  B->>S: Close socket
+  S-->>A: peer-left
+```
+
+## HTTP and WebSocket contracts
+
+Use the [IntelliJ HTTP Client collection](requests/interviewhub.http) in order. It uses [dynamic HTTP Client variables](https://www.jetbrains.com/help/idea/http-client-variables.html) for test accounts. Use JSON bodies and `Authorization: Bearer <jwt>` except on the two public authentication routes.
+
+| Method and path | Access and behavior |
+|---|---|
+| POST /api/auth/register | Name, email, password and role INTERVIEWER or CANDIDATE. Returns 201 with token and account details. |
+| POST /api/auth/login | Email and password. Returns 200 with token and account details. |
+| POST /api/rooms | Interviewer creates a room, 201. |
+| POST /api/rooms/join/{code} | Candidate claims an available seat. Same active candidate may rejoin. |
+| GET /api/rooms/{id} | Members only. |
+| POST /api/rooms/{id}/end | Room interviewer only. Idempotent. |
+| POST /api/run | Authenticated. Body contains code, languageId and optional stdin. Optional query roomId enables authorized result sharing. |
+| POST /api/rooms/{id}/feedback | Owner of ended room. Integer rating 1–5, notes and recommendation. One submission, 201. |
+| GET /api/interviews | Personal history, newest first. Only interviewers receive their own evaluations. |
+| GET /api/config | Authenticated ICE server list. |
+
+Invalid input returns 400, missing or expired authentication 401, forbidden operations 403, missing rooms 404 and state conflicts 409. Judge0 submission rejection returns 422, upstream failures 502, missing configuration 503 and deadline expiry 504. Compiler and runtime diagnostics are execution results, returned with HTTP 200.
+
+The browser opens `/ws/room?roomId=<id>&token=<jwt>` on the same origin. Use WSS under HTTPS. The Spring interceptor validates the upgrade. A second socket for the same member closes with code 4001. Room end closes sockets with 4000. Never log the query string.
+
+| Type | Payload in data |
+|---|---|
+| offer / answer | Browser RTCSessionDescription including type and SDP |
+| ice | RTCIceCandidate JSON |
+| ready / peer-left | Server-generated lifecycle events without data |
+| chat | Object with message text |
+| lang | Object with language name |
+| code | Object with content, version and writer, or a server-generated result object under data.result |
+
+The caller gets stdout, stderr, compileOutput, time and status over HTTP. The other socket receives the matching result. The browser uses Judge0 CE IDs 62 for Java, 71 for Python, 63 for JavaScript and 54 for C++. Confirm the IDs on your instance. The [Judge0 CE API](https://ce.judge0.com/) documents the submission token, authentication and Base64 fields.
+
+## Design decisions and known limitations
+
+- **P2P for 1:1.** Each participant uploads one stream. An SFU is useful when a group would otherwise upload a copy per peer. TURN may relay encrypted packets when direct routes fail.
+- **Relay-only signaling.** Spring authenticates membership and routes SDP and ICE. Browsers perform negotiation and carry media. The server can see chat, code and connection metadata. It stores no transcripts or recordings.
+- **One application instance.** Sessions live in memory. A restart closes sockets, and reconnecting requires reopening the room. History is unpaged. Token expiry is checked at connection time.
+- **Editor snapshots.** Debounce is 300 ms. Simultaneous edits can overwrite each other. Text survives a single reconnect if the other tab stays open. Both leaving loses the shared buffer. Chat is transient. Monaco is loaded from a pinned CDN URL with a plain text fallback.
+- **Execution.** Source is limited to 60,000 characters and stdin to 16,000. Returned text fields are capped at 12,000 characters each. A timeout does not cancel an upstream job. Concurrent runs can finish out of order. Verify the execution operator's isolation and retention policy before sharing private code.
+- **Production boundary.** Use an HTTPS reverse proxy with WebSocket upgrades, forwarded origin handling and query redaction. Configure TURN for difficult networks. Public role selection, reusable bearer tokens in sessionStorage, static TURN credentials and an unmetered execution endpoint are MVP constraints. Add appropriate enrollment and usage controls before exposing the service publicly.
+
+## Verification and learning
+
+`mvn clean verify` runs service tests, a local Judge0 HTTP stand-in, real random-port HTTP requests, a concurrent join race and WebSocket upgrade, relay and disconnect tests. The test suite requires no camera, external runner or PostgreSQL instance.
+
+Optional browser checks run on a local test server from the repository root after packaging.
+
+```sh
+java -jar target/interviewhub-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --server.port=18761 "--spring.web.resources.static-locations=file:./src/main/resources/static/,file:./src/test/resources/static/,classpath:/static/"
+```
+
+Open [synthetic WebRTC loopback](http://127.0.0.1:18761/peers.html) and [editor and chat checks](http://127.0.0.1:18761/collab.html). The first creates temporary H2 users and two browser peer connections with canvas video. The second connects two editor instances in memory. Neither test page is bundled into the deployment.

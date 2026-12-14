@@ -1,0 +1,97 @@
+# IntelliJ HTTP Client. Run in order against a local test instance.
+# Random data for a new pair each time. Run execution before ending the room.
+@host = http://localhost:8080
+
+### Register the interviewer
+< {%
+    client.global.set("ownerEmail", "owner-" + $random.uuid + "@example.org");
+    client.global.set("ownerPass", $random.uuid);
+%}
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sam",
+  "email": "{{ownerEmail}}",
+  "password": "{{ownerPass}}",
+  "role": "INTERVIEWER"
+}
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{ownerEmail}}",
+  "password": "{{ownerPass}}"
+}
+
+> {% client.global.set("owner", response.body.token); %}
+
+### Register a candidate
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Alex",
+  "email": "guest-{{$uuid}}@example.org",
+  "password": "{{$uuid}}",
+  "role": "CANDIDATE"
+}
+
+> {% client.global.set("guest", response.body.token); %}
+
+### Create a room
+POST {{host}}/api/rooms
+Authorization: Bearer {{owner}}
+
+> {%
+    client.global.set("roomId", String(response.body.id));
+    client.global.set("roomCode", response.body.code);
+%}
+
+### Join using the short code
+POST {{host}}/api/rooms/join/{{roomCode}}
+Authorization: Bearer {{guest}}
+
+### Get room details
+GET {{host}}/api/rooms/{{roomId}}
+Authorization: Bearer {{guest}}
+
+### Load ICE servers
+GET {{host}}/api/config
+Authorization: Bearer {{guest}}
+
+### Execute and share with connected peer (requires Judge0)
+POST {{host}}/api/run?roomId={{roomId}}
+Authorization: Bearer {{guest}}
+Content-Type: application/json
+
+{
+  "code": "print(input())",
+  "languageId": 71,
+  "stdin": "Hello InterviewHub"
+}
+
+### End the room
+POST {{host}}/api/rooms/{{roomId}}/end
+Authorization: Bearer {{owner}}
+
+### Submit evaluation
+POST {{host}}/api/rooms/{{roomId}}/feedback
+Authorization: Bearer {{owner}}
+Content-Type: application/json
+
+{
+  "rating": 4,
+  "notes": "Explained time complexity clearly.",
+  "recommendation": "Proceed to next round"
+}
+
+### Interviewer history includes evaluation
+GET {{host}}/api/interviews
+Authorization: Bearer {{owner}}
+
+### Candidate history excludes evaluation
+GET {{host}}/api/interviews
+Authorization: Bearer {{guest}}
