@@ -4,8 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interviewhub.dto.execution.RunResponse;
 import com.interviewhub.security.UserPrincipal;
-import lombok.RequiredArgsConstructor;
 import com.interviewhub.service.RoomService.RoomEnded;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -21,6 +21,7 @@ import java.util.function.BooleanSupplier;
 @RequiredArgsConstructor
 public class RoomSessionRegistry {
     private final ObjectMapper mapper;
+    private final ConcurrentHashMap<Long, Set<WebSocketSession>> sessions = new ConcurrentHashMap<>();
 
     public void shareResult(long id, long author, RunResponse result) {
         var members = sessions.get(id);
@@ -35,7 +36,7 @@ public class RoomSessionRegistry {
             log.warn("Could not share result in room {}", id);
         }
     }
-    private final ConcurrentHashMap<Long, Set<WebSocketSession>> sessions = new ConcurrentHashMap<>();
+
 
     static long roomId(WebSocketSession session) {
         return (long) session.getAttributes().get("roomId");
@@ -49,28 +50,31 @@ public class RoomSessionRegistry {
         long id = roomId(session);
         // A map alone cannot make "check capacity, insert, choose offerer" one operation.
         // compute serializes membership changes for the key. Send only after leaving it.
-        var peers = new ArrayList<WebSocketSession>(1);
-        var rejection = new ArrayList<CloseStatus>(1);
+        class Admission {
+            WebSocketSession peer;
+            CloseStatus rejection;
+        }
+        var result = new Admission();
         sessions.compute(id, (key, members) -> {
             if (!active.getAsBoolean()) {
-                rejection.add(new CloseStatus(4000, "Room ended"));
+                result.rejection = new CloseStatus(4000, "Room ended");
                 return members;
             }
             if (members == null) members = ConcurrentHashMap.newKeySet();
             if (members.size() >= 2 || members.stream().anyMatch(s -> user(s).id() == user(session).id())) {
-                rejection.add(new CloseStatus(4001, "Already connected"));
+                result.rejection = new CloseStatus(4001, "Already connected");
                 return members;
             }
-            peers.addAll(members);
+            result.peer = members.stream().findFirst().orElse(null);
             members.add(session);
             return members;
         });
-        if (!rejection.isEmpty()) {
-            close(session, rejection.getFirst());
+        if (result.rejection != null) {
+            close(session, result.rejection);
             return;
         }
         log.info("User {} connected to room {}", user(session).id(), id);
-        peers.forEach(peer -> send(peer, new TextMessage("{\"type\":\"ready\"}")));
+        if (result.peer != null) send(result.peer, new TextMessage("{\"type\":\"ready\"}"));
     }
 
     public void disconnect(WebSocketSession session) {

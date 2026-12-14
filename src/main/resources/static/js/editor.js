@@ -26,7 +26,7 @@ export function createEditor(send, userId, showError, root = document) {
 
   function publish() {
     const content = value();
-    if (content.length > 60000) return showError(new Error('Keep shared code under 60,001 characters.'));
+    if (content.length > 60000) return showError(new Error('Shared code is limited to 60,000 characters.'));
     send('code', {content, version, writer});
   }
   function changed() {

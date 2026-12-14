@@ -45,3 +45,11 @@ figcaption { position:absolute; bottom:.4rem; left:.4rem; border-radius:5px; pad
 @media (max-width:500px) { #editorInfo { display:none } }
 #review { width:min(570px,94vw); margin:3rem auto }
 #summary { white-space:pre-wrap; overflow-wrap:anywhere }
+.execution-note { padding:0 1rem .65rem }
+@media (max-width:540px) {
+  .toolbar { gap:.4rem }
+  .toolbar label { font-size:0; gap:0 }
+  .toolbar select, #run { font-size:.85rem }
+  .console { padding:.75rem; gap:.6rem }
+  .console textarea,.console pre { padding:.45rem }
+}
