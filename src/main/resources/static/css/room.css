@@ -1,55 +1,187 @@
-header { padding:.75rem 1.5rem }
-header .brand { margin-right:auto }
-#status { font-size:.9rem; color:var(--accent) }
-[role=alert] { padding:.6rem 1.4rem; background:#381e28 }
-#workspace { padding:1rem; display:grid; gap:1rem }
-.call { display:flex; flex-direction:column; min-height:0; gap:.75rem }
-.videos { display:grid; grid-template-columns:1fr 1fr; gap:.5rem }
-figure { margin:0; position:relative; border-radius:12px; overflow:hidden; background:#07090d; border:1px solid var(--line); aspect-ratio:4/3 }
-video { display:block; width:100%; height:100%; object-fit:cover }
-#local { transform:scaleX(-1) }
-figcaption { position:absolute; bottom:.4rem; left:.4rem; border-radius:5px; padding:.15rem .4rem; background:#0a0d13cc; font-size:.78rem }
-.controls { display:flex; gap:.45rem; flex-wrap:wrap }
-.controls button { flex:auto; font-size:.85rem; padding:.55rem }
-#mediaStatus:empty { display:none }
-
-#workspace { height:calc(100dvh - 76px); min-height:580px; grid-template-columns:minmax(0,1fr) clamp(300px,29vw,440px) }
-.coding,.chat { min-height:0; min-width:0; border-radius:14px; border:1px solid var(--line); background:var(--surface); overflow:hidden; display:flex; flex-direction:column }
-.toolbar,.toolbar label,#chat { display:flex; gap:.75rem; align-items:center; padding:.75rem }
-.toolbar label { padding:0; color:var(--text); font-weight:600 }
-.toolbar select { width:auto; padding:.45rem }
-#editor { flex:1; min-height:0; position:relative; background:#1e1e1e }
-#editor > textarea { width:100%; height:100%; font:15px/1.6 Consolas,monospace; resize:none }
-.chat { flex:1 }
-.chat h2 { padding:.75rem 1rem; border-bottom:1px solid var(--line); font-size:1rem }
-#messages { padding:1rem; overflow:auto; flex:1; overflow-wrap:anywhere }
-#messages p { white-space:pre-wrap; color:var(--text); margin-bottom:.85rem }
-#messages strong { color:var(--accent); margin-right:.5rem }
-#messages .own { color:#a6bffa }
-#chat { border-top:1px solid var(--line) }
-@media (max-width:820px) {
-  #workspace { grid-template-columns:minmax(0,1fr); height:auto }
-  .coding { height:75dvh; min-height:500px }
-  .chat { flex:auto; height:320px }
-  .toolbar { flex-wrap:wrap }
-  header { padding:.75rem; gap:.6rem }
-  header .brand { flex-basis:100% }
+.room-page {
+  color-scheme: dark;
+  --canvas: #0d0f19;
+  --paper: #191c2b;
+  --panel: #1a1d2d;
+  --code: #121420;
+  --ink: #f4f3fe;
+  --muted: #a2a8c4;
+  --border: #393d57;
+  --line: #2b2f44;
+  --lilac: #ad9bff;
+  --error-bg: #421e32;
+  --danger: #ffabb9;
+  --gap: clamp(12px, 1.15vw, 20px);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
 }
-
-#run { margin-left:auto; padding:.48rem 1rem }
-.console { display:grid; grid-template-columns:35% minmax(0,1fr); gap:1rem; border-top:1px solid var(--line); padding:1rem }
-.console label,.console section { display:grid; gap:.5rem; grid-template-rows:auto 115px }
-.console h2,.console label { font-size:.88rem; font-weight:600; color:var(--muted) }
-.console textarea,.console pre { resize:none; margin:0; padding:.65rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.45 Consolas,monospace }
-#output { background:var(--bg); border-radius:8px; color:#dde7f4 }
-@media (max-width:500px) { #editorInfo { display:none } }
-#review { width:min(570px,94vw); margin:3rem auto }
-#summary { white-space:pre-wrap; overflow-wrap:anywhere }
-.execution-note { padding:0 1rem .65rem }
-@media (max-width:540px) {
-  .toolbar { gap:.4rem }
-  .toolbar label { font-size:0; gap:0 }
-  .toolbar select, #run { font-size:.85rem }
-  .console { padding:.75rem; gap:.6rem }
-  .console textarea,.console pre { padding:.45rem }
+.room-nav, .room-actions, .room-meta, #status, .toolbar, #workspace h2,
+.console label, .controls, #chat, .execution-note {
+  display: flex; align-items: center;
+}
+.room-nav {
+  flex: none; gap: 25px; padding: 15px clamp(18px, 2vw, 36px); background: #141624;
+  border-bottom: 1px solid var(--line);
+}
+.room-nav .brand { font-size: 20px; gap: 9px }
+.room-nav .brand img { width: 35px; height: 35px }
+.room-meta { gap: 20px; font-size: 13px; padding-left: 25px; border-left: 1px solid #373950; min-width: 0 }
+#code { white-space: nowrap; font-family: var(--mono); font-size: 14px; letter-spacing: .04em; font-weight: 500; color: #e2ddff }
+#status { color: var(--muted); gap: 9px; font-weight: 600 }
+#status::before { content: ''; width: 7px; height: 7px; flex-shrink: 0; background: #e7b775; border-radius: 50%; box-shadow: 0 0 0 4px #efb97c12 }
+#status[data-state=connected]::before { background: #66dfb5; box-shadow: 0 0 0 4px #60e8a716 }
+#status:is([data-state=failed],[data-state=disconnected])::before { background: #f589a1; box-shadow: 0 0 0 4px #f976a812 }
+.room-actions { gap: 10px; margin-left: auto }
+.room-page .btn { font-size: 13px; border-radius: 9px; min-height: 37px; padding: 9px 14px; gap: 8px }
+.room-page .btn .icon { width: 17px; height: 17px }
+.room-page .primary { background: #7355ef }
+.room-page .primary:hover:not(:disabled) { background: #8066fb }
+.secondary { color: #e3e4f2; border: 1px solid var(--border); background: #232739 }
+.secondary:hover:not(:disabled) { background: #323650; border-color: #525673 }
+.danger { background: #452332; color: #ffadbd; border: 1px solid #693449 }
+.danger:hover { background: #62263e }
+.room-page > [role=alert] { margin: 12px var(--gap) 0; flex: none }
+#workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 29vw, 470px);
+  grid-template-rows: minmax(0,1fr);
+  padding: var(--gap);
+  gap: var(--gap);
+  min-height: 580px;
+}
+.coding, .meeting, .chat { background: var(--panel); border-radius: 15px; border: 1px solid var(--line); overflow: hidden; min-width: 0 }
+.coding, .call, .chat { display: flex; flex-direction: column; min-height: 0 }
+#workspace h2, .console label { font-size: 14px; font-weight: 700; gap: 10px; letter-spacing: -.015em }
+#workspace h2 .icon, .console label .icon { color: var(--lilac); width: 20px; height: 20px }
+.toolbar { flex: none; border-bottom: 1px solid var(--line); padding: 13px 18px; gap: 12px }
+.toolbar h2 { min-width: 0 }
+#editorInfo { text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+.language { position: relative; margin-left: auto }
+.language .icon { position: absolute; right: 11px; top: calc(50% - 8px); width: 16px; height: 16px; color: #c6c8e4 }
+#language { appearance: none; background: #232639; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; font-weight: 650; padding: 7px 35px 7px 13px; min-height: 37px }
+#language:hover { border-color: #535775 }
+#language option { background: var(--paper) }
+#run .icon { width: 14px }
+#editor { flex: 1; min-height: 0; min-width: 0; position: relative; background: var(--code) }
+#editor > textarea, #stdin, #output {
+  margin: 0; padding: 0; border: none; background: transparent; resize: none;
+  overflow: auto; color: #eaebf7; font: 14px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#editor > textarea { width: 100%; height: 100%; padding: 20px; font-size: 15px }
+.console { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); border-top: 1px solid var(--line); background: #161826 }
+.console > * { display: grid; grid-template-rows: 38px clamp(80px, 13vh, 175px); padding: 4px 18px 14px; gap: 2px }
+.console > section { border-left: 1px solid var(--line) }
+#workspace .console h2, .console label { font-size: 13px; color: #dedff0; gap: 8px }
+#workspace .console .icon { width: 17px }
+#stdin, #output { min-width: 0; width: 100%; font-size: 13px; padding: 4px 0 }
+#stdin::placeholder, #editor > textarea::placeholder { color: #8f96b6 }
+#stdin:focus-visible, #editor > textarea:focus-visible { outline: 1px solid #8374de; border-radius: 4px }
+#output { color: #b5bbd5 }
+.execution-note { gap: 6px; padding: 8px 18px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line) }
+.execution-note .icon { width: 13px; height: 13px }
+.call { gap: var(--gap); min-width: 0 }
+.meeting { flex: none; padding: 13px }
+.videos, .controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+.videos figure { position: relative; isolation: isolate; display: grid; place-items: center; aspect-ratio: 1.25; border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse at top left,#504182,#262244 90%) }
+.videos figure + figure { background: radial-gradient(ellipse at top right,#364c7a,#202740) }
+.portrait { display: grid; place-items: center; font-size: clamp(19px,1.45vw,25px); background: #ffffff18; border: 1px solid #ffffff12; color: #eeeaff; width: 36%; aspect-ratio: 1; border-radius: 50%; font-weight: 700; transform: translateY(-8%) }
+.portrait .icon { width: 50%; height: 50%; stroke-width: 1.5 }
+video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0 }
+video.live { opacity: 1 }
+#local { transform: scaleX(-1) }
+.meeting:has(#camera[aria-pressed=true]) #local { opacity: 0 }
+figcaption { position: absolute; bottom: 7px; left: 7px; display: flex; align-items: center; gap: 6px; padding: 3px 8px; font-size: 11px; font-weight: 650; background: #090b1aa8; border-radius: 6px }
+.controls { margin-top: 12px }
+.controls > div { display: grid; position: relative; min-width: 0 }
+.controls .btn { padding-inline: 35px 10px; width: 100% }
+.controls .icon { width: 17px; height: 17px; position: absolute; top: calc(50% - 8.5px); left: calc(50% - 28px) }
+.controls div + div .icon { left: calc(50% - 46px) }
+.controls .btn[aria-pressed=true] { background: #453044; color: #ffaebd }
+.controls .btn[aria-pressed=true] + .icon { color: #ffafbc }
+#mic[aria-pressed=true] + .icon { left: calc(50% - 37px) }
+.controls .btn:disabled + .icon { color: var(--muted) }
+#mediaStatus, #play { margin-top: 10px; width: 100% }
+#mediaStatus:not(:empty) { display: block; font-size: 12px; line-height: 1.5; padding: 0 3px }
+.chat { flex: 1 }
+.chat h2 { flex: none; padding: 18px; border-bottom: 1px solid var(--line) }
+#messages { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; scrollbar-color: #484966 transparent }
+#messages:empty, #messages:not(:empty) + .quiet { display: none }
+.quiet { flex: 1; display: grid; justify-items: center; align-content: center; text-align: center; padding: 12px; min-height: 0 }
+.quiet div { display: grid; place-items: center; width: 47px; height: 47px; border-radius: 15px; background: #2a2849; color: var(--lilac); margin-bottom: 13px }
+.quiet .icon { width: 25px; height: 25px }
+.quiet strong { font-size: 14px; font-weight: 700; letter-spacing: -.015em }
+.quiet p { font-size: 12px; margin-top: 5px }
+#messages p { padding: 10px 14px; font-size: 14px; border-radius: 4px 13px 13px; color: var(--ink); width: fit-content; max-width: 91%; background: #282c42; overflow-wrap: anywhere; white-space: pre-wrap }
+#messages p + p { margin-top: 12px }
+#messages p:has(.own) { margin-left: auto; background: #3d3477; border-radius: 13px 4px 13px 13px }
+#messages strong { display: block; font-size: 11px; font-weight: 750; color: #c6bdff; margin-bottom: 2px }
+#chat { margin: 14px; background: #121420; padding: 6px; border: 1px solid var(--border); border-radius: 12px }
+#chat:focus-within { border-color: var(--lilac) }
+#chat input { flex: 1; outline: none; border: 0; padding: 5px 10px; background: transparent; font-size: 14px }
+#chat input::placeholder { color: #9399b6 }
+#chat button { padding: 0; width: 37px; height: 37px; flex: none }
+#chat button:disabled { background: #383951; box-shadow: none }
+#review { margin: clamp(28px, 6vh, 76px) auto; width: min(92%, 510px); background: var(--paper); border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 20px 60px #05071655 }
+.review-band { position: relative; height: 110px; border-radius: 20px 20px 0 0; background: linear-gradient(90deg,#1612498a,transparent), url('/assets/studio.png') 50% 63% / 106% auto }
+.review-band .icon { position: absolute; width: 50px; height: 50px; padding: 9px; bottom: -20px; left: 29px; background: var(--violet); border-radius: 50%; border: 4px solid var(--paper); color: white; stroke-width: 2.6 }
+.review-content { padding: 32px }
+.review-content h1 { font-size: 28px }
+#summary { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px }
+#feedback { display: grid; gap: 18px; margin-top: 24px }
+#feedback :is(input,select,textarea) { background: var(--code) }
+#feedback textarea { resize: vertical }
+#feedback .btn { min-height: 46px; font-size: 15px }
+.review-content a { color: var(--lilac); margin-top: 23px; font-size: 14px }
+.review-content a .icon { width: 17px }
+@media (max-height: 840px) {
+  #review { margin-block: 20px }
+  .review-band { height: 74px }
+  .review-content { padding-block: 25px 20px }
+  .review-content h1 { font-size: 25px }
+  .review-content a { margin-top: 18px }
+  #feedback { margin-top: 18px; gap: 14px }
+  #feedback textarea { height: 86px }
+}
+@media (max-height: 690px) and (min-width: 861px) {
+  .quiet div { display: none }
+  .videos figure { aspect-ratio: 1.6 }
+  .meeting { padding: 10px }
+}
+@media (max-width: 980px) {
+  .room-nav { gap: 14px }
+  .room-meta { padding-left: 14px; gap: 12px }
+}
+@media (max-width: 860px) {
+  .room-page { height: auto; min-height: 100dvh }
+  .room-nav { flex-wrap: wrap }
+  .room-meta { order: 3; width: 100%; border: none; padding: 0; justify-content: space-between }
+  #workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto }
+  .coding { height: max(535px, 70dvh) }
+  .chat { flex: auto; height: 360px }
+  .videos figure { aspect-ratio: 1.65 }
+  .portrait { width: min(30%,80px) }
+}
+@media (max-width: 560px) {
+  .room-nav { padding: 12px 15px; gap: 14px 6px }
+  .room-nav .brand { font-size: 16px; gap: 6px }
+  .room-nav .brand img { width: 28px; height: 28px }
+  .room-meta, #code { font-size: 12px }
+  .room-actions { gap: 6px }
+  .room-page .btn { font-size: 12px; gap: 5px; padding-inline: 9px }
+  .room-actions .btn .icon, #editorInfo { display: none }
+  .toolbar { padding: 10px 12px; gap: 8px }
+  .console { grid-template-columns: 40% minmax(0, 1fr) }
+  .console > * { padding-inline: 10px }
+  #workspace .console h2, .console label { font-size: 12px; gap: 5px }
+  .console label .icon { display: none }
+  .execution-note { font-size: 10px; padding-inline: 10px }
+  .videos figure { aspect-ratio: 1.25 }
+  .controls .btn { padding-inline: 35px 10px }
+  .review-content { padding-inline: 22px }
+}
+@media (max-width: 365px) {
+  .room-nav .brand { font-size: 0 }
+  .room-meta { flex-wrap: wrap }
 }

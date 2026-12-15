@@ -46,9 +46,25 @@ export function createEditor(send, userId, showError, root = document) {
 
   loadMonaco().then(monaco => {
     fallback.remove();
+    monaco.editor.defineTheme('interviewhub', {
+      base:'vs-dark', inherit:true,
+      rules:[
+        {token:'keyword', foreground:'BD9DFF'},
+        {token:'string', foreground:'92E2C9'},
+        {token:'number', foreground:'FFBF86'},
+        {token:'comment', foreground:'8990B1'}
+      ],
+      colors:{
+        'editor.background':'#121420', 'editor.foreground':'#EBEAF9',
+        'editorLineNumber.foreground':'#717794', 'editorLineNumber.activeForeground':'#C5BEFF',
+        'editor.lineHighlightBackground':'#1B1E30', 'editor.lineHighlightBorder':'#00000000',
+        'editorCursor.foreground':'#BCA8FF', 'editor.selectionBackground':'#51458988'
+      }
+    });
     editor = monaco.editor.create(host, {
-      value:fallback.value, language:select.value, theme:'vs-dark', automaticLayout:true,
-      minimap:{enabled:false}, fontSize:15, padding:{top:14}, scrollBeyondLastLine:false
+      value:fallback.value, language:select.value, theme:'interviewhub', automaticLayout:true,
+      minimap:{enabled:false}, fontSize:15, lineHeight:25, padding:{top:18}, scrollBeyondLastLine:false,
+      placeholder:'Start coding here…', lineNumbersMinChars:3, overviewRulerBorder:false
     });
     editor.onDidChangeModelContent(changed);
     info.textContent = 'Shared editor';

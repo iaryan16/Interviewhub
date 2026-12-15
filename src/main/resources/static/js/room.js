@@ -17,7 +17,13 @@ async function enter() {
   const path = '/rooms/' + roomId;
   const room = await api(path);
   document.querySelector('#code').textContent = 'Room ' + room.code;
-  status.textContent = room.status;
+  status.textContent = room.status === 'ENDED' ? 'Ended' : 'Joining room…';
+  document.querySelector('#initial').textContent = user.name.slice(0, 1).toUpperCase();
+  document.querySelector('#peerLabel').textContent = user.id === room.interviewerId ? 'Candidate' : 'Interviewer';
+  for (const video of document.querySelectorAll('.videos video')) {
+    video.addEventListener('playing', () => video.classList.toggle('live', video.videoWidth > 0));
+    video.addEventListener('emptied', () => video.classList.remove('live'));
+  }
   end.hidden = user.id !== room.interviewerId || room.status === 'ENDED';
   end.onclick = async () => {
     try {
@@ -31,14 +37,20 @@ async function enter() {
   const play = document.querySelector('#play');
   remote.onloadedmetadata = () => remote.play().catch(() => { play.hidden = false; });
   play.onclick = async () => { await remote.play(); play.hidden = true; };
-  const config = await api('/config');
-  const stream = await localMedia();
-  const send = (type, data) => socket.send(type, data);
-  const update = state => { status.textContent = state === 'waiting' ? 'Waiting for peer' : 'Media · ' + state; };
-  const peer = createPeer(config, stream, remote, send, update);
+  // The editor and output panel can render while the camera prompt is still open.
+  let socket;
+  const send = (type, data) => socket?.send(type, data) ?? false;
   const editor = createEditor(send, user.id, showError);
   const chat = createChat(send);
   const display = setupExecution(roomId, editor);
+  const config = await api('/config');
+  status.textContent = 'Waiting for camera and mic permissions';
+  const stream = await localMedia();
+  const update = state => {
+    status.dataset.state = state;
+    status.textContent = state === 'waiting' ? 'Waiting for peer' : 'Media · ' + state;
+  };
+  const peer = createPeer(config, stream, remote, send, update);
   const receive = async message => {
     if (message.type === 'chat') return chat.receive(message.data);
     if (message.type === 'code' && message.data?.result) return display(message.data.result);
@@ -59,10 +71,11 @@ async function enter() {
   function closed(event) {
     stop();
     if (event.code === 4000) return location.reload();
+    status.dataset.state = 'disconnected';
     status.textContent = event.code === 4001 ? 'Already open in another tab' : 'Disconnected · reload to rejoin';
   }
   update('waiting');
-  const socket = connect(roomId, user.token, receive, closed, showError);
+  socket = connect(roomId, user.token, receive, closed, showError);
   window.addEventListener('pagehide', () => { socket.close(); stop(); }, {once:true});
 }
 

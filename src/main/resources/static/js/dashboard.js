@@ -1,10 +1,15 @@
 import { api, logout, user } from './api.js';
 
 if (!user) logout();
-document.querySelector('#logout').onclick = logout;
-document.querySelector('#welcome').textContent = 'Hello, ' + (user?.name || '');
-
 const interviewer = user?.role === 'INTERVIEWER';
+const name = user?.name || '';
+const parts = name.trim().split(/\s+/);
+document.querySelector('#logout').onclick = logout;
+document.querySelector('#welcome').textContent = 'Hello, ' + parts[0];
+document.querySelector('#name').textContent = name;
+document.querySelector('#role').textContent = interviewer ? 'Interviewer' : 'Candidate';
+document.querySelector('.avatar').textContent = parts.slice(0, 2).map(part => part[0]).join('').toUpperCase();
+
 const create = document.querySelector('#create');
 const join = document.querySelector('#join');
 create.hidden = !interviewer;
@@ -21,31 +26,48 @@ async function openRoom(path, button) {
   }
 }
 
-create.querySelector('button').onclick = e => openRoom('/rooms', e.target);
+create.querySelector('button').onclick = e => openRoom('/rooms', e.currentTarget);
 join.onsubmit = e => {
   e.preventDefault();
   openRoom('/rooms/join/' + encodeURIComponent(join.elements.code.value.trim()), join.querySelector('button'));
 };
 
+function addInterview(table, {room, participant, feedback}) {
+  const row = table.tBodies[0].insertRow();
+  const date = new Date(room.createdAt);
+  row.insertCell().textContent = room.code;
+  row.insertCell().textContent = participant || '—';
+  const when = row.insertCell();
+  when.textContent = date.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+  const time = document.createElement('small');
+  time.textContent = date.toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'});
+  when.append(time);
+  const badge = document.createElement('span');
+  badge.className = 'status';
+  badge.dataset.status = room.status;
+  badge.textContent = room.status[0] + room.status.slice(1).toLowerCase();
+  row.insertCell().append(badge);
+
+  const action = row.insertCell();
+  if (room.status !== 'ENDED' || interviewer) {
+    const link = document.createElement('a');
+    link.className = 'text-link';
+    link.href = '/room.html?id=' + room.id;
+    link.textContent = room.status !== 'ENDED' ? 'Open room' : feedback ? 'View feedback' : 'Add feedback';
+    action.append(link);
+  }
+}
+
 async function history() {
   const interviews = await api('/interviews');
   const empty = document.querySelector('#empty');
   const table = document.querySelector('table');
-  empty.textContent = 'Your interviews will appear here.';
   empty.hidden = interviews.length > 0;
   table.hidden = !interviews.length;
-  for (const {room, participant, feedback} of interviews) {
-    const row = table.tBodies[0].insertRow();
-    const date = new Date(room.createdAt).toLocaleString();
-    for (const item of [room.code, participant || '—', date, room.status]) {
-      row.insertCell().textContent = item;
-    }
-    if (room.status !== 'ENDED' || interviewer) {
-      const link = document.createElement('a');
-      link.href = '/room.html?id=' + room.id;
-      link.textContent = room.status !== 'ENDED' ? 'Open room' : feedback ? 'View feedback' : 'Add feedback';
-      row.insertCell().append(link);
-    } else row.insertCell();
+  if (!interviews.length) {
+    empty.querySelector('strong').textContent = 'No interviews yet';
+    empty.querySelector('p').hidden = false;
   }
+  for (const interview of interviews) addInterview(table, interview);
 }
 if (user) history().catch(e => { document.querySelector('#empty').textContent = e.message; });
