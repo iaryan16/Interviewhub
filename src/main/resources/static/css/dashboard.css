@@ -1,93 +1,67 @@
 .wrap { width: min(1090px, 100% - 2 * var(--gutter)); margin-inline: auto }
-.topbar { background: var(--paper); border-bottom: 1px solid var(--line) }
-.topbar .wrap, .account, #history-heading, .join-row { display: flex; align-items: center }
-.topbar .wrap { justify-content: space-between; min-height: 82px }
-.account { gap: 12px }
-.avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--wash); color: var(--purple); font-size: 14px; font-weight: 800 }
-.identity { display: grid; line-height: 1.5; font-size: 14px }
-.identity strong { max-width: 22ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.identity span { color: var(--muted); font-size: 12px }
-#logout { border: 1px solid var(--line); color: #555873; margin-left: 12px; padding: 8px 14px; min-height: 39px; font-size: 13px }
-#logout .icon { width: 17px }
-#logout:hover { border-color: #d6cbff; background: var(--wash); color: var(--violet) }
-.dashboard { padding-block: clamp(30px, 5.5vh, 65px) 64px }
-.dashboard h1 { margin-bottom: 27px; font-size: clamp(29px, 2.6vw, 38px); overflow-wrap: anywhere }
-.banner {
-  padding: clamp(30px, 3.8vw, 52px);
-  isolation: isolate;
-  position: relative;
-  border-radius: 22px;
-  color: white;
-  overflow: hidden;
-  background: linear-gradient(120deg,#19164b,#322677 65%);
-  box-shadow: 0 10px 26px #25215a12;
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line) }
+.topbar .wrap, .dashboard-head, .identity, .account, #join { display: flex; align-items: center }
+.topbar .wrap, .dashboard-head { justify-content: space-between }
+.topbar .wrap { min-height: 72px }
+.account { gap: 22px }
+.identity { gap: 10px; padding-left: 24px; border-left: 1px solid var(--line); line-height: 1.4 }
+.identity strong { display: block; max-width: 22ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600 }
+.identity #role { color: var(--muted); font-size: 12px }
+.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--link); background: var(--accent-soft); font-size: 13px; font-weight: 600 }
+.dashboard { padding-block: clamp(30px, 6.5vh, 66px) 60px }
+.dashboard-head { gap: 18px; margin-bottom: 24px }
+.dashboard-head h1 { font-size: 29px }
+.dashboard-head .btn { min-height: 40px; font-size: 14px; padding-inline: 17px }
+#join { gap: 9px }
+#join input { min-height: 40px; width: 215px; padding-block: 8px; font: 600 15px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em }
+#join input::placeholder { text-transform: none; font: 400 14px var(--font); letter-spacing: 0 }
+.dashboard [role=alert] { margin-bottom: 16px }
+.history { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; box-shadow: var(--shadow) }
+#empty { display: grid; justify-items: center; text-align: center; padding: clamp(62px, 12vh, 125px) 20px }
+#empty .icon { width: 34px; height: 34px; stroke-width: 1.35; color: var(--hint); margin-bottom: 17px }
+#empty strong { font: 700 17px var(--display); letter-spacing: -.02em }
+#empty p { margin-top: 6px }
+table { width: 100%; text-align: left; border-collapse: collapse }
+th, td { padding: 19px clamp(14px, 2vw, 27px); overflow-wrap: anywhere }
+th { font-weight: 500; font-size: 13px; color: var(--muted); padding-block: 13px; background: var(--subtle) }
+td { border-top: 1px solid var(--line) }
+tbody tr:hover { background: var(--subtle) }
+td:first-child { font: 600 14px var(--mono); letter-spacing: .035em; white-space: nowrap }
+td:nth-child(2) { max-width: 240px; font-weight: 500 }
+td small { margin-left: 8px; font-size: 13px; white-space: nowrap }
+td:last-child { text-align: right; white-space: nowrap; font-size: 13px }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; font-size: 13px }
+.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--hint) }
+.status[data-status=ACTIVE]::before { background: var(--success) }
+.status[data-status=CREATED]::before { background: var(--link) }
+@media (max-width: 850px) {
+  .account { gap: 12px }
+  .identity { padding-left: 15px }
+  .identity strong { max-width: 15ch }
+  .account .theme-toggle span { display: none }
+  td small { display: block; margin: 3px 0 0 }
 }
-.banner::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 -2.5% 0 32%;
-  background: url('/assets/studio.png') 50% 82% / cover;
-  mask-image: linear-gradient(90deg, transparent, #0001 10%, #000 55%);
-}
-.banner h2 { font-size: clamp(26px, 2.3vw, 34px); font-weight: 750; letter-spacing: -.04em }
-.banner p { color: #dfddff; font-size: 15px; line-height: 1.65; margin: 10px 0 25px; max-width: min(380px,50%) }
-.banner .btn { background: white; color: #472bb9; min-height: 48px; padding-inline: 22px; font-size: 15px; box-shadow: 0 4px 12px #1209492e }
-.banner .btn:hover { background: #eee9ff }
-.join-row { gap: 12px }
-#join input { min-height: 48px; width: 214px; font: 600 16px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: white; background: #161241ba; border-color: #ffffff5c }
-#join input:focus { outline: 2px solid #c9baff; outline-offset: 2px }
-#join input::placeholder { font: 550 14px/1 var(--font); letter-spacing: 0; color: #d1cbee; text-transform: none }
-#join .icon { bottom: 14px }
-#join .field .icon { color: #c5baf8 }
-.dashboard [role=alert] { margin-top: 15px }
-.history { margin-top: 44px }
-#history-heading { gap: 10px; margin-bottom: 18px; font-size: 22px; letter-spacing: -.035em; font-weight: 750 }
-#history-heading .icon { color: var(--violet); width: 23px; height: 23px }
-.history-card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow) }
-#empty { display: grid; justify-items: center; padding: 48px 14px; text-align: center }
-#empty strong { font-size: 17px; letter-spacing: -.025em; font-weight: 750 }
-#empty p { font-size: 14px; margin-top: 5px }
-.calendar-art { position: relative; display: grid; place-items: center; width: 56px; height: 56px; background: var(--wash); color: var(--violet); margin-bottom: 21px; border-radius: 17px; transform: rotate(-7deg); box-shadow: 6px 5px 0 #f9f7ff, 7px 6px 0 #ebe7ff }
-.calendar-art .icon { width: 27px; height: 27px }
-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px }
-th, td { padding: 18px clamp(10px, 2vw, 28px); overflow-wrap: anywhere }
-th { background: #fbfbfe; color: var(--muted); font-size: 13px; font-weight: 650; padding-block: 13px }
-td { border-top: 1px solid #edecf5; font-weight: 600 }
-tbody tr:hover { background: #fbfaff }
-td:first-child { font: 600 14px var(--mono); letter-spacing: .04em; white-space: nowrap }
-td:nth-child(2) { max-width: 240px }
-td small { display: block; margin-top: 2px; font-size: 12px; font-weight: 550 }
-td:last-child { text-align: right; white-space: nowrap }
-.status { display: inline-flex; align-items: center; gap: 7px; border-radius: 50px; font-weight: 700; font-size: 12px; padding: 5px 11px; background: #f0f1f6; color: #5c6278 }
-.status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
-.status[data-status=ACTIVE] { background: #e0f8f0; color: #117458 }
-.status[data-status=CREATED] { background: var(--wash); color: var(--violet) }
-@media (max-width: 800px) {
-  .banner::before { left: 22%; opacity: .75; mask-image: linear-gradient(90deg, transparent 5%, #0002 35%, #000) }
-  .identity { display: none }
-  #logout { margin-left: 0 }
+@media (max-width: 700px) {
+  .topbar .wrap { min-height: 62px }
+  .account { gap: 6px }
+  .account .btn, .theme-toggle { width: 36px; padding: 0 }
+  .identity { border: none; padding: 0; margin-inline: 4px }
+  .identity div, #logout span { display: none }
+  .dashboard-head { margin-bottom: 18px; flex-wrap: wrap }
+  .dashboard-head h1 { font-size: 23px }
+  .dashboard-head .btn { font-size: 13px; padding-inline: 12px }
+  #join { width: 100% }
+  #join .field { flex: 1 }
+  #join input { width: 100%; font-size: 16px }
   table, tbody { display: block }
   thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
-  tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 9px; padding: 20px }
+  tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 9px; padding: 17px }
   tr + tr { border-top: 1px solid var(--line) }
   td { padding: 0; border: none }
-  td:nth-child(2) { max-width: 100%; grid-column: 1 / -1; font-size: 15px }
-  td:nth-child(3) { color: var(--muted); font-size: 12px }
+  td:nth-child(2) { max-width: 100%; grid-column: 1 / -1 }
+  td:nth-child(3), td small { color: var(--muted); font-size: 12px }
   td:nth-child(4) { grid-area: 1 / 2; text-align: right }
-  td:last-child { font-size: 13px }
 }
-@media (max-width: 620px) {
-  .topbar .wrap { min-height: 68px }
-  .account { gap: 6px }
-  .avatar { display: none }
-  #logout { padding: 8px 10px; gap: 6px }
-  .banner { border-radius: 17px; padding: 25px 21px }
-  .banner::before { inset: 0 -3%; opacity: .4; mask-image: linear-gradient(110deg, transparent, #000); background-position: 50% 72% }
-  .banner p { max-width: 290px; font-size: 14px; margin-bottom: 20px; color: #f2edff }
-  #join input, .join-row .field { width: 100%; min-width: 0 }
-  .join-row { flex-wrap: wrap; align-items: stretch; flex-direction: column }
-  .history { margin-top: 34px }
-  #history-heading { font-size: 20px }
-  .dashboard h1 { margin-bottom: 20px }
+@media (max-width: 365px) {
+  .identity { display: none }
 }

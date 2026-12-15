@@ -46,23 +46,26 @@ export function createEditor(send, userId, showError, root = document) {
 
   loadMonaco().then(monaco => {
     fallback.remove();
-    monaco.editor.defineTheme('interviewhub', {
-      base:'vs-dark', inherit:true,
-      rules:[
-        {token:'keyword', foreground:'BD9DFF'},
-        {token:'string', foreground:'92E2C9'},
-        {token:'number', foreground:'FFBF86'},
-        {token:'comment', foreground:'8990B1'}
-      ],
-      colors:{
-        'editor.background':'#121420', 'editor.foreground':'#EBEAF9',
-        'editorLineNumber.foreground':'#717794', 'editorLineNumber.activeForeground':'#C5BEFF',
-        'editor.lineHighlightBackground':'#1B1E30', 'editor.lineHighlightBorder':'#00000000',
-        'editorCursor.foreground':'#BCA8FF', 'editor.selectionBackground':'#51458988'
-      }
-    });
+    for (const mode of ['light', 'dark']) {
+      const dark = mode === 'dark';
+      monaco.editor.defineTheme('hub-' + mode, {
+        base:dark ? 'vs-dark' : 'vs', inherit:true, rules:[],
+        colors:{
+          'editor.background':dark ? '#141922' : '#ffffff',
+          'editor.foreground':dark ? '#e6ecf5' : '#162134',
+          'editorLineNumber.foreground':dark ? '#8995a9' : '#7c8797',
+          'editorLineNumber.activeForeground':dark ? '#afccff' : '#1b56d7',
+          'editor.lineHighlightBackground':dark ? '#1c2431' : '#f5f8fc',
+          'editor.lineHighlightBorder':'#00000000',
+          'editorCursor.foreground':dark ? '#91b9ff' : '#235ee8',
+          'editor.selectionBackground':dark ? '#314769' : '#c8dcff'
+        }
+      });
+    }
+    const theme = () => 'hub-' + (document.documentElement.dataset.theme || 'light');
+    document.addEventListener('themechange', () => monaco.editor.setTheme(theme()));
     editor = monaco.editor.create(host, {
-      value:fallback.value, language:select.value, theme:'interviewhub', automaticLayout:true,
+      value:fallback.value, language:select.value, theme:theme(), automaticLayout:true,
       minimap:{enabled:false}, fontSize:15, lineHeight:25, padding:{top:18}, scrollBeyondLastLine:false,
       placeholder:'Start coding here…', lineNumbersMinChars:3, overviewRulerBorder:false
     });

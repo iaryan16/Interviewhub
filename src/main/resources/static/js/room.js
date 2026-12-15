@@ -1,6 +1,7 @@
 import { api, user, logout } from './api.js';
 import { connect } from './signaling.js';
 import { createEditor } from './editor.js';
+import { setupSplitters } from './splitters.js';
 import { createChat } from './chat.js';
 import { setupExecution } from './execution.js';
 import { review } from './feedback.js';
@@ -33,6 +34,7 @@ async function enter() {
   };
   if (room.status === 'ENDED') return review(room, showError);
   document.querySelector('#workspace').hidden = false;
+  setupSplitters(document.querySelector('.panes'));
   const remote = document.querySelector('#remote');
   const play = document.querySelector('#play');
   remote.onloadedmetadata = () => remote.play().catch(() => { play.hidden = false; });

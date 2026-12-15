@@ -6,68 +6,104 @@
 }
 
 :root {
-  --font: Manrope, 'Segoe UI', sans-serif;
-  --mono: 'SFMono-Regular', Consolas, monospace;
-  --canvas: #f6f7fc;
-  --paper: #fff;
-  --ink: #191931;
-  --muted: #656a82;
-  --line: #e4e5ef;
-  --border: #d8daE6;
-  --violet: #6245dc;
-  --purple: #5034bf;
-  --wash: #f0edff;
-  --ring: #917bfa;
-  --danger: #b42b56;
-  --error-bg: #fff0f4;
-  --shadow: 0 4px 20px #1c175105;
-  --gutter: clamp(20px, 5vw, 76px);
+  color-scheme: light;
+  --font: 'Segoe UI', system-ui, sans-serif;
+  --display: Manrope, var(--font);
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --bg: #f7f9fc;
+  --surface: #fff;
+  --subtle: #f7f8fa;
+  --hover: #edf1f6;
+  --text: #141d2c;
+  --muted: #536074;
+  --hint: #69768a;
+  --line: #e0e5ec;
+  --border: #ccd3de;
+  --strong-border: #aeb9c9;
+  --link: #1957d6;
+  --accent: #235ee8;
+  --accent-hover: #174ecb;
+  --accent-soft: #e9f1ff;
+  --focus: #2563eb;
+  --focus-halo: #2563eb1c;
+  --danger: #b82634;
+  --danger-bg: #fdf0f1;
+  --success: #08784e;
+  --shadow: 0 1px 2px #0e26400a;
+  --gutter: clamp(18px, 3.5vw, 64px);
 }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0e1219;
+  --surface: #171c25;
+  --subtle: #1c222e;
+  --hover: #242d3c;
+  --text: #f0f3f9;
+  --muted: #aeb8c9;
+  --hint: #98a6bd;
+  --line: #2c3544;
+  --border: #3b475c;
+  --strong-border: #64738a;
+  --link: #91b9ff;
+  --accent: #3069e7;
+  --accent-hover: #255acc;
+  --accent-soft: #1c3255;
+  --focus: #77aaff;
+  --focus-halo: #498af634;
+  --danger: #ff949f;
+  --danger-bg: #3a2029;
+  --success: #67d6a4;
+  --shadow: 0 1px 3px #0002;
+}
+
 *, *::before, *::after { box-sizing: border-box }
-body { margin: 0; background: var(--canvas); color: var(--ink); font: 500 15px/1.55 var(--font); -webkit-font-smoothing: antialiased }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased }
 h1, h2, p, figure { margin: 0 }
-h1, h2 { line-height: 1.2; font-weight: 800; letter-spacing: -.045em }
-h1 { font-size: clamp(30px, 3.1vw, 42px) }
-h2 { font-size: 21px }
+h1, h2 { font: 720 26px/1.3 var(--display); letter-spacing: -.035em }
+h2 { font-size: 17px; letter-spacing: -.02em }
 p, small { color: var(--muted) }
-a { text-decoration: none; color: var(--violet) }
+a { text-decoration: none; color: var(--link) }
 button, input, textarea, select { font: inherit; color: inherit; min-width: 0 }
 button { padding: 0; background: none; border: none }
 button, select { cursor: pointer }
 button:disabled, input:disabled { cursor: default }
 [hidden], [role=alert]:empty { display: none !important }
-[role=alert] { padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 650; color: var(--danger); background: var(--error-bg); overflow-wrap: anywhere }
-:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px }
-::selection { background: #917bfa50 }
-.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
-.brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; font-size: 23px; letter-spacing: -.052em; line-height: 1 }
-.brand img { border-radius: 30%; box-shadow: 0 4px 12px #5b36d523 }
-.btn, .text-link { display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-weight: 750; line-height: 1.35; letter-spacing: -.01em; transition: background-color .18s, color .18s, box-shadow .18s, transform .18s }
-.btn { min-height: 44px; padding: 10px 18px; border-radius: 11px; font-size: 14px; white-space: nowrap }
-.btn:disabled { opacity: .6 }
-.btn:active:not(:disabled) { transform: translateY(1px) }
-.primary { background: #6749eb linear-gradient(115deg,#7252f6,#5e40df); color: white; box-shadow: 0 4px 10px #5d3eda22, inset 0 1px 1px #ffffff25 }
-.primary:hover:not(:disabled) { background: #583ad3; box-shadow: 0 6px 18px #5328e63b }
-.text-link { color: var(--violet) }
-.text-link:hover:not(:disabled) { color: var(--purple); text-decoration: underline; text-underline-offset: 3px }
-.field { display: grid; gap: 8px; position: relative; font-weight: 700; font-size: 14px; color: var(--ink); min-width: 0 }
-.field :is(input, textarea, select) {
-  display: block; width: 100%; border: 1px solid var(--border); border-radius: 11px;
-  min-height: 52px; padding: 12px 15px; background: var(--paper); font-weight: 500; font-size: 15px;
-  box-shadow: 0 2px 3px #17134004; transition: border-color .2s, box-shadow .2s;
+[role=alert] { padding: 10px 13px; border-radius: 6px; color: var(--danger); background: var(--danger-bg); overflow-wrap: anywhere; font-size: 13px }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
+.icon { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 800 20px/1 var(--display); letter-spacing: -.045em }
+.btn, .text-link, .theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 600; line-height: 1.35; transition: background-color .15s, border-color .15s, color .15s;
 }
-.field :is(input, textarea, select):hover { border-color: #b6b6cb }
-.field :is(input, textarea, select):focus { border-color: var(--violet); outline: none; box-shadow: 0 0 0 4px #7756ff18 }
-.field :is(input, textarea)::placeholder { color: #83869b; opacity: 1 }
-.field:has(> .icon:first-of-type:not(.chevron)) :is(input,select) { padding-left: 46px }
-.field > .icon { position: absolute; left: 16px; bottom: 16px; color: #86899e }
-.field:focus-within > .icon { color: var(--violet) }
-.field select { appearance: none; padding-right: 42px }
-.field > .chevron { left: auto; right: 16px; width: 17px }
+.btn, .theme-toggle { min-height: 36px; padding: 8px 14px; border-radius: 6px; font-size: 13px; white-space: nowrap }
+.btn:disabled { opacity: .55 }
+.btn:active:not(:disabled) { transform: translateY(1px) }
+.primary { background: var(--accent); color: #fff; box-shadow: inset 0 0 0 1px #0001, var(--shadow) }
+.primary:hover:not(:disabled) { background: var(--accent-hover) }
+.secondary { color: var(--text); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow) }
+.secondary:hover:not(:disabled) { border-color: var(--strong-border); background: var(--subtle) }
+.theme-toggle { color: var(--muted); padding-inline: 10px; font-weight: 500 }
+.theme-toggle:hover { background: var(--hover); color: var(--text) }
+.theme-toggle .icon { width: 18px; height: 18px }
+[data-theme=dark] .theme-toggle .moon, [data-theme=light] .theme-toggle .sun { display: none }
+.text-link { color: var(--link) }
+.text-link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px }
+.field { display: grid; gap: 7px; position: relative; font-weight: 600; font-size: 14px; min-width: 0 }
+.field :is(input, textarea, select) {
+  display: block; width: 100%; border: 1px solid var(--border); border-radius: 6px;
+  min-height: 43px; padding: 10px 12px; background: var(--surface); font-weight: 400; font-size: 14px;
+  box-shadow: var(--shadow); transition: border-color .15s, box-shadow .15s;
+}
+.field :is(input, textarea, select):hover { border-color: var(--strong-border) }
+.field :is(input, textarea, select):focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px var(--focus-halo) }
+.field :is(input, textarea)::placeholder { color: var(--hint); opacity: 1 }
+.field select { appearance: none; padding-right: 40px }
+.field .chevron { position: absolute; bottom: 13px; right: 13px; color: var(--muted) }
 @media (max-width: 600px) {
-  .field :is(input,textarea,select) { font-size: 16px }
-  .brand { font-size: 20px; gap: 8px }
-  .brand img { width: 33px; height: 33px }
+  .field :is(input, textarea, select) { font-size: 16px }
+  .brand { font-size: 18px; gap: 8px }
+  .brand img { width: 28px; height: 28px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }

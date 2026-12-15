@@ -5,7 +5,6 @@ const interviewer = user?.role === 'INTERVIEWER';
 const name = user?.name || '';
 const parts = name.trim().split(/\s+/);
 document.querySelector('#logout').onclick = logout;
-document.querySelector('#welcome').textContent = 'Hello, ' + parts[0];
 document.querySelector('#name').textContent = name;
 document.querySelector('#role').textContent = interviewer ? 'Interviewer' : 'Candidate';
 document.querySelector('.avatar').textContent = parts.slice(0, 2).map(part => part[0]).join('').toUpperCase();
@@ -66,7 +65,11 @@ async function history() {
   table.hidden = !interviews.length;
   if (!interviews.length) {
     empty.querySelector('strong').textContent = 'No interviews yet';
-    empty.querySelector('p').hidden = false;
+    const help = empty.querySelector('p');
+    help.textContent = interviewer
+      ? 'Create a room, then share its code with your candidate.'
+      : 'Enter the room code from your interviewer to join.';
+    help.hidden = false;
   }
   for (const interview of interviews) addInterview(table, interview);
 }

@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard · InterviewHub</title>
+  <title>Interviews · InterviewHub</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/dashboard.css">
   <script type="module" src="/js/dashboard.js"></script>
@@ -13,52 +14,45 @@
 <body>
   <header class="topbar">
     <div class="wrap">
-      <div class="brand"><img src="/assets/mark.svg" width="40" height="40" alt="">InterviewHub</div>
+      <div class="brand"><img src="/assets/mark.svg" width="31" height="31" alt="">InterviewHub</div>
       <div class="account">
-        <div class="avatar" aria-hidden="true"></div>
+        <button type="button" class="theme-toggle" aria-label="Dark mode">
+        <svg class="icon moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><span>Dark mode</span>
+      </button>
         <div class="identity">
-          <strong id="name"></strong><span id="role"></span>
+          <span class="avatar" aria-hidden="true"></span>
+          <div><strong id="name"></strong><span id="role"></span></div>
         </div>
-        <button id="logout" class="btn"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#exit"></use></svg>Sign out</button>
+        <button id="logout" class="btn secondary" aria-label="Sign out" title="Sign out"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#exit"></use></svg><span>Sign out</span></button>
       </div>
     </div>
   </header>
   <main class="wrap dashboard">
-    <h1 id="welcome"></h1>
-    <div class="banner">
-      <section id="create" hidden>
-        <h2>Start an interview</h2>
-        <p>Create a private room and share the code with your candidate.</p>
-        <button class="btn"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Create room</button>
-      </section>
+    <div class="dashboard-head">
+      <h1>Interviews</h1>
+      <div id="create" hidden>
+        <button class="btn primary"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Create room</button>
+      </div>
       <form id="join" hidden>
-        <h2>Join an interview</h2>
-        <p>Enter the 8-character code from your interviewer.</p>
-        <div class="join-row">
-          <label class="field">
-            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#hash"></use></svg>
-            <input name="code" placeholder="Room code" aria-label="Room code" maxlength="8" minlength="8" required autocapitalize="characters" spellcheck="false" autocomplete="off">
-          </label>
-          <button class="btn">Join room<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#right"></use></svg></button>
-        </div>
+        <label class="field">
+          <input name="code" placeholder="8-character room code" aria-label="Room code" maxlength="8" minlength="8" required autocapitalize="characters" spellcheck="false" autocomplete="off">
+        </label>
+        <button class="btn primary">Join room</button>
       </form>
     </div>
     <div role="alert"></div>
-    <section class="history" aria-labelledby="history-heading">
-      <h2 id="history-heading"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#history"></use></svg>Interview history</h2>
-      <div class="history-card">
-        <div id="empty" role="status">
-          <div class="calendar-art" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar"></use></svg></div>
-          <strong>Loading interviews…</strong>
-          <p hidden>Your interviews will appear here.</p>
-        </div>
-        <table hidden>
-          <thead>
-            <tr><th>Room</th><th>Participant</th><th>Date &amp; time</th><th>Status</th><th aria-label="Actions"></th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+    <section class="history" aria-label="Interview history">
+      <div id="empty" role="status">
+        <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar"></use></svg>
+        <strong>Loading interviews…</strong>
+        <p hidden></p>
       </div>
+      <table hidden>
+        <thead>
+          <tr><th>Room code</th><th>Participant</th><th>Date &amp; time</th><th>Status</th><th aria-label="Actions"></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
   </main>
 </body>

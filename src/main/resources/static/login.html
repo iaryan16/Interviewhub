@@ -6,46 +6,34 @@
   <title>Sign in · InterviewHub</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/auth.css">
   <script type="module" src="/js/auth.js"></script>
 </head>
 <body class="auth-page">
-  <aside class="studio">
-    <div class="brand"><img src="/assets/mark.svg" width="40" height="40" alt="">InterviewHub</div>
-    <div class="intro">
-      <h2>Code together.<br><span>Think out loud.</span></h2>
-      <ul aria-label="Interview tools">
-        <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#video"></use></svg>Live video</li>
-        <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#code"></use></svg>Shared editor</li>
-        <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg>Chat</li>
-      </ul>
-    </div>
-  </aside>
-  <main class="auth-content">
-    <div class="login">
-      <h1>Welcome back</h1>
-      <p id="intro">Sign in to your InterviewHub account.</p>
+  <header>
+    <div class="brand"><img src="/assets/mark.svg" width="31" height="31" alt="">InterviewHub</div>
+    <button type="button" class="theme-toggle" aria-label="Dark mode">
+        <svg class="icon moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><span>Dark mode</span>
+      </button>
+  </header>
+  <main>
+    <section class="login" aria-labelledby="title">
+      <h1 id="title">Sign in to InterviewHub</h1>
       <form id="auth">
-        <label class="field" hidden>
-          Full name
-          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#person"></use></svg>
+        <label class="field" hidden>Full name
           <input name="name" maxlength="80" placeholder="Your name" autocomplete="name" disabled required>
         </label>
-        <label class="field">
-          Email address
-          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg>
-          <input type="email" name="email" maxlength="254" placeholder="you@example.com" autocomplete="email" required>
+        <label class="field">Email address
+          <input type="email" name="email" maxlength="254" placeholder="you@company.com" autocomplete="email" required>
         </label>
         <div class="field password">
           <label for="password">Password</label>
-          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg>
           <input id="password" type="password" name="password" minlength="8" maxlength="72" placeholder="Enter your password" autocomplete="current-password" required>
           <button type="button" class="peek" aria-label="Show password" aria-controls="password"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg></button>
         </div>
-        <label class="field" hidden>
-          Role
-          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg>
+        <label class="field" hidden>Role
           <select name="role" disabled>
             <option value="CANDIDATE">Candidate</option>
             <option value="INTERVIEWER">Interviewer</option>
@@ -53,10 +41,13 @@
           <svg class="icon chevron" aria-hidden="true"><use href="/assets/icons.svg#down"></use></svg>
         </label>
         <div role="alert"></div>
-        <button class="btn primary" type="submit"><span>Sign in</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#right"></use></svg></button>
+        <button class="btn primary" type="submit"><span>Sign in</span></button>
       </form>
-      <p class="switch-line"><span>New to InterviewHub?</span> <button type="button" class="text-link" id="switch">Create an account</button></p>
-    </div>
+      <p class="switch-line"><span>Don’t have an account?</span> <button class="text-link" id="switch" type="button">Create an account</button></p>
+    </section>
   </main>
+  <svg class="waterfront" aria-hidden="true" viewBox="0 0 1600 340">
+    <use href="/assets/skyline.svg#city"></use>
+  </svg>
 </body>
 </html>

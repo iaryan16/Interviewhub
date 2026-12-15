@@ -25,12 +25,10 @@ toggle.onclick = () => {
   password.autocomplete = registering ? 'new-password' : 'current-password';
   password.placeholder = registering ? 'At least 8 characters' : 'Enter your password';
   document.title = (registering ? 'Register' : 'Sign in') + ' · InterviewHub';
-  document.querySelector('h1').textContent = registering ? 'Create your account' : 'Welcome back';
-  document.querySelector('#intro').textContent = registering
-    ? 'Choose your role to get started.' : 'Sign in to your InterviewHub account.';
+  document.querySelector('h1').textContent = registering ? 'Create your account' : 'Sign in to InterviewHub';
   submit.querySelector('span').textContent = registering ? 'Create account' : 'Sign in';
   document.querySelector('.switch-line span').textContent = registering
-    ? 'Already have an account?' : 'New to InterviewHub?';
+    ? 'Already have an account?' : 'Don’t have an account?';
   toggle.textContent = registering ? 'Sign in' : 'Create an account';
   error.textContent = '';
   (registering ? form.elements.name : form.elements.email).focus();

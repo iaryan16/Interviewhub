@@ -6,6 +6,7 @@
   <title>Room · InterviewHub</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/room.css">
   <script type="module" src="/js/room.js"></script>
@@ -18,6 +19,9 @@
       <span id="status" role="status">Opening room…</span>
     </div>
     <div class="room-actions">
+      <button type="button" class="theme-toggle" aria-label="Dark mode">
+        <svg class="icon moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><span>Dark mode</span>
+      </button>
       <a href="/dashboard.html" class="btn secondary"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#exit"></use></svg>Leave</a>
       <button class="btn danger" id="end" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#end"></use></svg>End interview</button>
     </div>
@@ -36,18 +40,26 @@
         </label>
         <button class="btn primary" id="run" title="Send code and standard input to Judge0"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#play"></use></svg>Run code</button>
       </div>
-      <div id="editor">
-        <textarea aria-label="Source code" placeholder="Start coding here…" spellcheck="false" maxlength="60000"></textarea>
-      </div>
-      <div class="console">
-        <div>
-          <label for="stdin"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#input"></use></svg>Standard input</label>
-          <textarea id="stdin" maxlength="16000" placeholder="Optional input" spellcheck="false"></textarea>
+      <div class="panes">
+        <div id="editor">
+          <textarea aria-label="Source code" placeholder="Start coding here…" spellcheck="false" maxlength="60000"></textarea>
         </div>
-        <section>
-          <h2><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#terminal"></use></svg>Output</h2>
-          <pre id="output" aria-live="polite">Run code to see results here.</pre>
-        </section>
+        <div class="splitter" role="separator" tabindex="0" aria-orientation="horizontal"
+             aria-label="Resize editor and console" aria-controls="editor console"
+             title="Drag up or down to resize the console. Double-click to reset."></div>
+        <div class="console" id="console">
+          <div id="input-pane">
+            <label for="stdin">Standard input</label>
+            <textarea id="stdin" maxlength="16000" placeholder="Enter input for your program" spellcheck="false"></textarea>
+          </div>
+          <div class="splitter" role="separator" tabindex="0" aria-orientation="vertical"
+               aria-label="Resize input and output" aria-controls="input-pane output-pane"
+               title="Drag left or right to resize input and output. Double-click to reset."></div>
+          <section id="output-pane">
+            <h2><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#terminal"></use></svg>Output</h2>
+            <pre id="output" aria-live="polite" tabindex="0">Run code to see results here.</pre>
+          </section>
+        </div>
       </div>
       <small class="execution-note"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg>Run sends code and input to Judge0. Keep secrets out of both.</small>
     </section>
@@ -88,13 +100,11 @@
     </aside>
   </main>
   <section id="review" hidden>
-    <div class="review-band"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></div>
     <div class="review-content">
       <h1>Interview ended</h1>
       <p id="summary">Your feedback is private.</p>
       <form id="feedback" hidden>
         <label class="field">Rating
-          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star"></use></svg>
           <select name="rating" required>
             <option value="">Choose a rating</option>
             <option>5</option><option>4</option><option>3</option><option>2</option><option>1</option>
