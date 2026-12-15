@@ -24,4 +24,6 @@
   <symbol id="send" viewBox="0 0 24 24"><path d="m21 3-6 18-4-8-8-4 18-6ZM11 13 21 3"/></symbol>
   <symbol id="end" viewBox="0 0 24 24"><path d="M2 14q10-10 20 0l-2 4-5-2v-3a9 9 0 0 0-6 0v3l-5 2Z"/></symbol>
   <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.4 6 .9-4.4 4.3 1.1 6-5.4-2.8-5.4 2.8 1.1-6-4.4-4.3 6-.9Z"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13.2A9.1 9.1 0 0 1 10.8 3.1 9.1 9.1 0 1 0 20.9 13.2Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
 </svg>

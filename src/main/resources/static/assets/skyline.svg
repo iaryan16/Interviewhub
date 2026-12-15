@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="city" viewBox="0 0 1600 340">
+    <defs>
+      <pattern id="windows" width="10" height="12" patternUnits="userSpaceOnUse">
+        <path d="M3 3h3v5H3z" fill="var(--cable)"/>
+      </pattern>
+      <pattern id="floors" width="12" height="8" patternUnits="userSpaceOnUse">
+        <path d="M0 1h12M2 1v7" fill="none" stroke="var(--cable)" stroke-width=".8"/>
+      </pattern>
+      <pattern id="steel" width="6" height="8" patternUnits="userSpaceOnUse">
+        <path d="M2 0v8" stroke="var(--cable)"/>
+      </pattern>
+      <g id="tower" stroke-linejoin="round">
+        <path d="M-21 0v-16h42V0M-24 0h48v9h-48zM-16-16v-151h32v151" fill="var(--wall)"/>
+        <path d="M-9-16v-55h18v55M-9-80v-39H9v39zM-9-128v-28H9v28z" fill="var(--far)"/>
+        <path d="M-16-167v-7h7v7m18 0v-7h7v7M-16-94h7m18 0h7M-16-50h7m18 0h7M-9-71 9-80m-18 0 18 9m-18-48 18-9m0 9-18-9" fill="none"/>
+      </g>
+    </defs>
+    <path fill="var(--far)" d="M0 266V102h47v33h57V86h27v60h32v-34h61v55h23v-40h33v46h43v28h27v-51h34v44h34v-26h20v16h17v41h87v-32h21v-24h24v38h19v-26h63v44h44v-19h62v-22h28v10h33v-32h18v10h22v46h18v-17h16v-35h30v36h42v-14h50v16h49v-29h43v-34h14v-9h18v51h28v-37h42v30h41v-33h39v-31h18V83h21v24h22v32h21v-21h19v-16h27v-42h45v62h24v-12h36v-31h13v-9h37v196z"/>
+    <g stroke="var(--detail)" fill="var(--wall)" stroke-linejoin="round">
+      <!-- West bank -->
+      <path d="M-10 265V137h36v-10h21v10h13v128M29 127v-23m9 23v-12"/>
+      <path d="M66 265V101h8V79h9V57h7V40h15v17h7v22h9v22h7v164M97 40V6M90 47h15M74 87h47"/>
+      <path d="M140 265V161h60v104m10 0V109l52-27v183M210 109h52m-11-21V60M295 265v-88h39v88m33 0v-60h49v60"/>
+      <path d="M0 142h54v120H0zm145 25h49v95h-49zm155 15h29v80h-29z" fill="url(#windows)" opacity=".27"/>
+      <path d="M70 106h54v150H70zm9-15h36v11H79zm8-27h21v18H87zm128 49h43v148h-43z" fill="url(#steel)" opacity=".38"/>
+      <path d="M118 265v-73h36v-17h29v90M18 265v-76h20v-14h50v90m180 0v-60h23v-15h25v75"/>
+      <path d="M42 182h39v76H42zm81 16h53v60h-53zm93-85h42v85h-42zm152 94h47v51h-47z" fill="url(#floors)" opacity=".42"/>
+      <!-- East bank -->
+      <path d="M1202 265v-79h46v79m17 0V135h49v130m21 0v-92h55v92"/>
+      <path d="M1395 265V91l45-32 20 12v194M1440 59v206m-38-179V57m7 24V69"/>
+      <path d="M1473 265V135h58v130m7 0V87h11V58h12V35h22v23h10v29h16v178M1572 35V9"/>
+      <path d="M1206 191h37v69h-37zm63-50h40v113h-40zm208 0h50v114h-50zm64-48h58v155h-58z" fill="url(#floors)" opacity=".44"/>
+      <path d="M1400 94l36-26v184h-36zm45-24 11 6v162h-11zm108-6h35v18h-35z" fill="url(#steel)" opacity=".35"/>
+      <path d="M1234 265v-35h58v35m20 0v-62h31v-21h36v83m9 0v-99h34v99m53 0v-64h46v-21h27v-16h60v101"/>
+      <path d="M1317 209h55v47h-55zm76-35h24v82h-24zm90 34h58v48h-58zm71-39h46v87h-46z" fill="url(#windows)" opacity=".32"/>
+    </g>
+    <g fill="none" stroke="var(--detail)" stroke-linecap="round">
+      <path d="M151 104h38m-56 5h42m132-18h51m-28 6h54m36 32h62m-33-6h52m553-12h45m-69 6h44m150-38h56m-28 6h52m155 10h35"/>
+      <path d="M0 262h1600v10H0z" fill="var(--glass)"/>
+      <path d="M14 284h289m18 0h92m30 0h22m28 0h89m39 0h286m57 0h38m132 0h90m35 0h201m61 0h79M0 298h92m66 0h55m31 0h78m90 0h125m153 0h237m116 0h85m107 0h46m30 0h278m-52 11h54m-367 0h118M52 315h330m83 0h26m117 0h211m77 0h177m-82 12h114m240-1h255M0 331h196m84 0h130m84 0h144"/>
+    </g>
+    <g stroke="var(--cable)" fill="none" stroke-linejoin="round">
+      <path d="M0 223Q242 221 399 105Q800 309 1201 105Q1358 221 1600 223" stroke-width="2"/>
+      <path d="M60 221v13m40-16v16m40-22v22m40-30v30m40-41v41m40-54v54m40-72v72m40-92v92m30-109v109
+        M432 121v113m32-99v99m32-86v86m32-75v75m32-64v64m32-55v55m32-47v47m32-40v40m32-35v35m32-31v31m32-28v28m32-27v27
+        M816 207v27m32-28v28m32-31v31m32-35v35m32-40v40m32-47v47m32-55v55m32-64v64m32-75v75m32-86v86m32-99v99m32-113v113
+        M1230 125v109m30-92v92m40-72v72m40-54v54m40-41v41m40-30v30m40-22v22m40-16v16m40-13v13"/>
+      <path d="M0 232h1600v10H0z" fill="var(--wall)"/>
+      <path d="M0 236h1600M165 242v22h14v-22m90 0v22h12v-22m1038 0v22h12v-22m90 0v22h14v-22" fill="var(--glass)"/>
+      <use href="#tower" x="399" y="269"/>
+      <use href="#tower" x="1201" y="269"/>
+    </g>
+  </symbol>
+</svg>
