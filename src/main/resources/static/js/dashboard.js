@@ -73,4 +73,10 @@ async function history() {
   }
   for (const interview of interviews) addInterview(table, interview);
 }
-if (user) history().catch(e => { document.querySelector('#empty').textContent = e.message; });
+if (user) {
+  history().catch(e => { document.querySelector('#empty').textContent = e.message; });
+  // Grants can change while the tab is signed in. The API checks each directory request too.
+  api('/auth/me').then(account => {
+    document.querySelector('#users').hidden = !account.admin;
+  }).catch(e => { document.querySelector('[role=alert]').textContent = e.message; });
+}

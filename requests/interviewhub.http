@@ -28,6 +28,10 @@ Content-Type: application/json
 
 > {% client.global.set("owner", response.body.token); %}
 
+### Check the signed-in account and its current admin permission
+GET {{host}}/api/auth/me
+Authorization: Bearer {{owner}}
+
 ### Register a candidate
 POST {{host}}/api/auth/register
 Content-Type: application/json

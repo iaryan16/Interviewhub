@@ -58,6 +58,8 @@ For production outside Compose, set `SPRING_PROFILES_ACTIVE=prod`, the PostgreSQ
 
 ## Admin user directory
 
+Open [Users](http://localhost:8080/admin.html) and sign in with the account granted admin access. You can also refresh the dashboard and select **Users**. The page loads the directory with your bearer token and lets you filter by role. Entering the API URL in the address bar sends no bearer token and returns 401. A signed-in account without the grant receives 403.
+
 `GET /api/admin/users` lists registered accounts in ascending ID order. Use `?role=INTERVIEWER` or `?role=CANDIDATE` to filter. The response contains `users`, `page`, `size`, `totalElements` and `totalPages`. Each user has only `id`, `name`, `email` and `role`. Pages start at 0 and default to 25 users. The maximum page size is 100.
 
 ### Grant or revoke access in Docker Compose
@@ -162,6 +164,7 @@ Use the [IntelliJ HTTP Client collection](requests/interviewhub.http) in order. 
 |---|---|
 | POST /api/auth/register | Name, email, password and role INTERVIEWER or CANDIDATE. Returns 201 with token and account details. |
 | POST /api/auth/login | Email and password. Returns 200 with token and account details. |
+| GET /api/auth/me | Current account ID, name, role and admin flag. Requires a bearer token. |
 | GET /api/admin/users | Admin only. Optional role, page and size filters. See [Admin user directory](#admin-user-directory). |
 | POST /api/rooms | Interviewer creates a room, 201. |
 | POST /api/rooms/join/{code} | Candidate claims an available seat. Same active candidate may rejoin. |

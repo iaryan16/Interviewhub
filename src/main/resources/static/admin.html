@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users · InterviewHub</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/dashboard.html"><img src="/assets/mark.svg" width="31" height="31" alt="">InterviewHub</a>
+      <div class="account">
+        <a class="text-link" href="/dashboard.html">Interviews</a>
+        <button type="button" class="theme-toggle" aria-label="Dark mode">
+          <svg class="icon moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg>
+          <svg class="icon sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><span>Dark mode</span>
+        </button>
+        <button id="logout" class="btn secondary" aria-label="Sign out" title="Sign out"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#exit"></use></svg><span>Sign out</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap dashboard">
+    <div class="dashboard-head">
+      <h1>Users</h1>
+      <div class="field">
+        <select id="filter" aria-label="Filter by role" disabled>
+          <option value="">All roles</option>
+          <option value="INTERVIEWER">Interviewers</option>
+          <option value="CANDIDATE">Candidates</option>
+        </select>
+        <svg class="icon chevron" aria-hidden="true"><use href="/assets/icons.svg#down"></use></svg>
+      </div>
+    </div>
+    <div role="alert"></div>
+    <section class="history" aria-label="User directory">
+      <table hidden>
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="pagination">
+        <p role="status">Loading users…</p>
+        <div id="controls" hidden>
+          <button id="prev" class="btn secondary">Previous</button>
+          <button id="next" class="btn secondary">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

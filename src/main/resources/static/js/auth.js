@@ -1,6 +1,9 @@
 import { api, user } from './api.js';
 
-if (user) location.replace('/dashboard.html');
+// Allow only known destinations. Never navigate to an arbitrary URL from the query string.
+const destination = new URLSearchParams(location.search).get('next') === 'admin'
+  ? '/admin.html' : '/dashboard.html';
+if (user) location.replace(destination);
 const form = document.querySelector('#auth');
 const toggle = document.querySelector('#switch');
 const error = document.querySelector('[role=alert]');
@@ -40,7 +43,7 @@ form.onsubmit = async event => {
   try {
     const account = await api('/auth/' + (registering ? 'register' : 'login'), Object.fromEntries(new FormData(form)));
     sessionStorage.setItem('interviewhub', JSON.stringify(account));
-    location.replace('/dashboard.html');
+    location.replace(destination);
   } catch (e) {
     error.textContent = e.message;
   } finally {

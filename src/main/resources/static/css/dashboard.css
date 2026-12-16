@@ -4,6 +4,10 @@
 .topbar .wrap, .dashboard-head { justify-content: space-between }
 .topbar .wrap { min-height: 72px }
 .account { gap: 22px }
+.topbar .brand { color: var(--text) }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--line) }
+.pagination div { display: flex; gap: 8px }
+.history th:last-child { text-align: right }
 .identity { gap: 10px; padding-left: 24px; border-left: 1px solid var(--line); line-height: 1.4 }
 .identity strong { display: block; max-width: 22ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600 }
 .identity #role { color: var(--muted); font-size: 12px }
@@ -63,5 +67,5 @@ td:last-child { text-align: right; white-space: nowrap; font-size: 13px }
   td:nth-child(4) { grid-area: 1 / 2; text-align: right }
 }
 @media (max-width: 365px) {
-  .identity { display: none }
+  .identity, .topbar .brand img { display: none }
 }

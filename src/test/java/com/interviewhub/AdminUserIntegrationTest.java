@@ -41,7 +41,10 @@ class AdminUserIntegrationTest extends LiveServerTest {
     void listsOnlyDirectoryFieldsAndChecksTheGrantAgainOnEveryRequest() {
         var admin = register(Role.INTERVIEWER);
         var candidate = register(Role.CANDIDATE);
+        assertThat(http.getForEntity("/api/auth/me", String.class).getStatusCode().value()).isEqualTo(401);
+        assertAdminStatus(admin, false);
         setAdmin(admin, true);
+        assertAdminStatus(admin, true);
         var result = call(admin, GET, DIRECTORY, null, JsonNode.class);
         assertThat(result.getStatusCode().value()).isEqualTo(200);
         var body = result.getBody();
@@ -69,6 +72,7 @@ class AdminUserIntegrationTest extends LiveServerTest {
         }
 
         setAdmin(admin, false);
+        assertAdminStatus(admin, false);
         assertThat(call(admin, GET, DIRECTORY, null, String.class).getStatusCode().value()).isEqualTo(403);
     }
 
@@ -93,6 +97,13 @@ class AdminUserIntegrationTest extends LiveServerTest {
             assertThat(call(admin, GET, DIRECTORY + "?" + query, null, String.class)
                     .getStatusCode().value()).as(query).isEqualTo(400);
         }
+    }
+
+    private void assertAdminStatus(AuthResponse account, boolean granted) {
+        var profile = call(account, GET, "/api/auth/me", null, JsonNode.class).getBody();
+        assertThat(profile.fieldNames()).toIterable().containsExactlyInAnyOrder("id", "name", "role", "admin");
+        assertThat(profile.get("id").asLong()).isEqualTo(account.id());
+        assertThat(profile.get("admin").booleanValue()).isEqualTo(granted);
     }
 
     private void setAdmin(AuthResponse account, boolean granted) {
