@@ -31,7 +31,9 @@ docker-compose up --build
 
 Open [InterviewHub](http://localhost:8080/login.html). Subsequent starts can use `docker-compose up`. The equivalent plugin command is `docker compose up`. Rebuild after source changes. Compose reads the environment file when it creates containers. Use `docker-compose up -d` to apply changed settings. A restart alone reuses the old environment.
 
-PostgreSQL stays on the Compose network. The app binds to loopback. Flyway runs pending migrations after the database health check passes. Use `docker-compose ps` and `docker-compose logs app` for diagnosis. `docker-compose down` retains the named volume. Removing the volume destroys the interviews. Changing a password in the environment does not update an existing database account.
+The app and PostgreSQL bind to loopback. Connect from pgAdmin or IntelliJ at `127.0.0.1:5433` using `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` from `.env`. The app connects over the Compose network at `postgres:5432`.
+
+Flyway runs pending migrations after the database health check passes. Use `docker-compose ps` and `docker-compose logs app` for diagnosis. `docker-compose down` retains the named volume. Removing the volume destroys the interviews. Changing a password in the environment does not update an existing database account.
 
 ## Run locally with H2
 
