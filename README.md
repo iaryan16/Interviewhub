@@ -31,7 +31,7 @@ docker-compose up --build
 
 Open [InterviewHub](http://localhost:8080/login.html). Subsequent starts can use `docker-compose up`. The equivalent plugin command is `docker compose up`. Rebuild after source changes. Compose reads the environment file when it creates containers. Use `docker-compose up -d` to apply changed settings. A restart alone reuses the old environment.
 
-PostgreSQL stays on the Compose network. The app binds to loopback. Flyway runs the three migrations after the database health check passes. Use `docker-compose ps` and `docker-compose logs app` for diagnosis. `docker-compose down` retains the named volume. Removing the volume destroys the interviews. Changing a password in the environment does not update an existing database account.
+PostgreSQL stays on the Compose network. The app binds to loopback. Flyway runs pending migrations after the database health check passes. Use `docker-compose ps` and `docker-compose logs app` for diagnosis. `docker-compose down` retains the named volume. Removing the volume destroys the interviews. Changing a password in the environment does not update an existing database account.
 
 ## Run locally with H2
 
@@ -53,6 +53,35 @@ For production outside Compose, set `SPRING_PROFILES_ACTIVE=prod`, the PostgreSQ
 3. Allow camera and microphone access, or dismiss the prompt for receive-only collaboration. Use headphones when testing on one device. Allowing the same camera in two tabs may fail.
 4. Type a short snippet and send a chat message. Select Python and run `print(input())` with a line of standard input. Both participants should see the same result. The Java entry class should be named Main.
 5. **Leave** disconnects this tab. Open the room again from history to rejoin. **End interview** permanently closes both sockets. Only the owner can submit or read feedback. History on the dashboard includes pending and completed rooms.
+
+## Admin user directory
+
+`GET /api/admin/users` lists registered accounts in ascending ID order. Use `?role=INTERVIEWER` or `?role=CANDIDATE` to filter. The response contains `users`, `page`, `size`, `totalElements` and `totalPages`. Each user has only `id`, `name`, `email` and `role`. Pages start at 0 and default to 25 users. The maximum page size is 100.
+
+### Grant or revoke access in Docker Compose
+
+1. Register or sign in to a trusted account through `POST /api/auth/register` or `POST /api/auth/login`. Note its returned ID and verify the account belongs to the intended operator. Registration does not verify email ownership.
+2. Open PostgreSQL from the project directory as the database operator.
+
+   ```sh
+   docker-compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+   ```
+
+3. Replace **both** sample values below with the verified ID and lowercase email. Confirm exactly one row was updated. To revoke access, run the same query with `is_admin = false`. Exit psql with `\q`.
+
+   ```sql
+   UPDATE users SET is_admin = true
+   WHERE id = 42 AND email = 'operator@example.org'
+   RETURNING id, role, is_admin;
+   ```
+
+4. Use that account's bearer token in the [HTTP examples](requests/interviewhub.http). The next request checks the grant, including for tokens issued before the change.
+
+   ```sh
+   curl -H "Authorization: Bearer $ADMIN_TOKEN" "http://localhost:8080/api/admin/users?role=CANDIDATE&page=0&size=25"
+   ```
+
+All accounts start without directory access. An admin keeps their interview role and cannot use this grant to enter others' rooms or read their feedback. The in-memory H2 profile discards grants at shutdown. Run `mvn test -Dtest=AdminUserIntegrationTest` for a self-contained H2 example.
 
 ## Configuration
 
@@ -131,6 +160,7 @@ Use the [IntelliJ HTTP Client collection](requests/interviewhub.http) in order. 
 |---|---|
 | POST /api/auth/register | Name, email, password and role INTERVIEWER or CANDIDATE. Returns 201 with token and account details. |
 | POST /api/auth/login | Email and password. Returns 200 with token and account details. |
+| GET /api/admin/users | Admin only. Optional role, page and size filters. See [Admin user directory](#admin-user-directory). |
 | POST /api/rooms | Interviewer creates a room, 201. |
 | POST /api/rooms/join/{code} | Candidate claims an available seat. Same active candidate may rejoin. |
 | GET /api/rooms/{id} | Members only. |

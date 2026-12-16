@@ -95,3 +95,20 @@ Authorization: Bearer {{owner}}
 ### Candidate history excludes evaluation
 GET {{host}}/api/interviews
 Authorization: Bearer {{guest}}
+
+### Ordinary participants cannot list users (expect 403)
+GET {{host}}/api/admin/users
+Authorization: Bearer {{owner}}
+
+### Optional admin examples. Grant access as described in README.md.
+# Set adminToken to the granted account's login token in http-client.private.env.json.
+GET {{host}}/api/admin/users?page=0&size=25
+Authorization: Bearer {{adminToken}}
+
+### Interviewers only
+GET {{host}}/api/admin/users?role=INTERVIEWER
+Authorization: Bearer {{adminToken}}
+
+### Candidates only
+GET {{host}}/api/admin/users?role=CANDIDATE
+Authorization: Bearer {{adminToken}}
