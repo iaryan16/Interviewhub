@@ -5,8 +5,6 @@ import com.interviewhub.dto.auth.AuthResponse;
 import com.interviewhub.dto.room.RoomResponse;
 import com.interviewhub.entity.Role;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Map;
 import java.util.UUID;
@@ -17,7 +15,6 @@ import static org.springframework.http.HttpMethod.POST;
 
 class AdminUserIntegrationTest extends LiveServerTest {
     private static final String DIRECTORY = "/api/admin/users";
-    @Autowired JdbcTemplate db;
 
     @Test
     void requiresAnExplicitGrantEvenIfSignupRequestsAdminAccess() {

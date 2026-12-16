@@ -116,3 +116,20 @@ Authorization: Bearer {{adminToken}}
 ### Candidates only
 GET {{host}}/api/admin/users?role=CANDIDATE
 Authorization: Bearer {{adminToken}}
+
+### Room directory
+GET {{host}}/api/admin/rooms?page=0&size=25
+Authorization: Bearer {{adminToken}}
+
+### Review the rooms linked to a disposable test account
+GET {{host}}/api/admin/rooms?userId={{testUserId}}
+Authorization: Bearer {{adminToken}}
+
+### Permanent deletion examples are commented out to keep Run All safe.
+# Replace the variables with reviewed test data. Each request returns 204.
+# DELETE {{host}}/api/admin/users/{{testUserId}}?expectedRooms={{confirmedRoomCount}}
+# Authorization: Bearer {{adminToken}}
+
+### Delete one disposable room and its feedback, keeping the participants
+# DELETE {{host}}/api/admin/rooms/{{testRoomId}}
+# Authorization: Bearer {{adminToken}}

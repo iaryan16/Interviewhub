@@ -10,6 +10,7 @@ import java.net.http.*;
 import java.util.concurrent.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.http.HttpMethod.POST;
+import static org.springframework.http.HttpMethod.DELETE;
 
 class WebSocketHandshakeIntegrationTest extends LiveServerTest {
     private final HttpClient client = HttpClient.newHttpClient();
@@ -33,6 +34,24 @@ class WebSocketHandshakeIntegrationTest extends LiveServerTest {
         rejected(room.id(), "bad", 401);
         call(owner, POST, "/api/rooms/" + room.id() + "/end", null, RoomResponse.class);
         rejected(room.id(), owner.token(), 409);
+    }
+
+    @Test
+    void deletingAnActiveRoomDisconnectsBothPeersAndRejectsReconnection() throws Exception {
+        var admin = registerAdmin();
+        var owner = register(Role.INTERVIEWER);
+        var guest = register(Role.CANDIDATE);
+        var room = call(owner, POST, "/api/rooms", null, RoomResponse.class).getBody();
+        call(guest, POST, "/api/rooms/join/" + room.code(), null, RoomResponse.class);
+        Inbox first = new Inbox(), second = new Inbox();
+        connect(room.id(), owner.token(), first);
+        connect(room.id(), guest.token(), second);
+        assertThat(first.next()).contains("ready");
+        assertThat(call(admin, DELETE, "/api/admin/rooms/" + room.id(), null, String.class)
+                .getStatusCode().value()).isEqualTo(204);
+        assertThat(first.next()).isEqualTo("closed 4002");
+        assertThat(second.next()).isEqualTo("closed 4002");
+        rejected(room.id(), owner.token(), 404);
     }
 
     @Test

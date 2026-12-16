@@ -58,9 +58,18 @@ For production outside Compose, set `SPRING_PROFILES_ACTIVE=prod`, the PostgreSQ
 
 ## Admin user directory
 
-Open [Users](http://localhost:8080/admin.html) and sign in with the account granted admin access. You can also refresh the dashboard and select **Users**. The page loads the directory with your bearer token and lets you filter by role. Entering the API URL in the address bar sends no bearer token and returns 401. A signed-in account without the grant receives 403.
+Open [Administration](http://localhost:8080/admin.html) and sign in with the account granted admin access. You can also refresh the dashboard and select **Admin**. The page loads the directory with your bearer token and lets you filter by role. Entering the API URL in the address bar sends no bearer token and returns 401. A signed-in account without the grant receives 403.
 
 `GET /api/admin/users` lists registered accounts in ascending ID order. Use `?role=INTERVIEWER` or `?role=CANDIDATE` to filter. The response contains `users`, `page`, `size`, `totalElements` and `totalPages`. Each user has only `id`, `name`, `email` and `role`. Pages start at 0 and default to 25 users. The maximum page size is 100.
+
+### Delete users and rooms
+
+**Deletions are permanent.** Select **Delete** on the relevant row and review the confirmation before proceeding.
+
+- **Users** lets an admin remove another account. If the user has participated in interviews, the dialog shows the number of linked rooms and requires a separate checkbox to remove them and their feedback. This affects the other participants' histories too. Admins cannot delete themselves.
+- **Rooms** lists room codes, participant IDs and status. Deleting a room removes its feedback and disconnects anyone in it. Both user accounts remain.
+
+API clients should check `GET /api/admin/rooms?userId={id}&size=1` and review `totalElements` before deleting an account. The server expects zero linked rooms by default. To include related rooms, pass the confirmed count as `expectedRooms`. A mismatch returns 409 and leaves the records unchanged. Review the current list before retrying.
 
 ### Grant or revoke access in Docker Compose
 
@@ -166,6 +175,9 @@ Use the [IntelliJ HTTP Client collection](requests/interviewhub.http) in order. 
 | POST /api/auth/login | Email and password. Returns 200 with token and account details. |
 | GET /api/auth/me | Current account ID, name, role and admin flag. Requires a bearer token. |
 | GET /api/admin/users | Admin only. Optional role, page and size filters. See [Admin user directory](#admin-user-directory). |
+| DELETE /api/admin/users/{id} | Admin only. Deletes another account and its confirmed number of linked rooms with feedback. Returns 204. |
+| GET /api/admin/rooms | Admin only. Newest IDs first. Optional userId, page and size filters. Excludes feedback. |
+| DELETE /api/admin/rooms/{id} | Admin only. Deletes a room and any associated feedback. Returns 204. |
 | POST /api/rooms | Interviewer creates a room, 201. |
 | POST /api/rooms/join/{code} | Candidate claims an available seat. Same active candidate may rejoin. |
 | GET /api/rooms/{id} | Members only. |
@@ -177,7 +189,7 @@ Use the [IntelliJ HTTP Client collection](requests/interviewhub.http) in order. 
 
 Invalid input returns 400, missing or expired authentication 401, forbidden operations 403, missing rooms 404 and state conflicts 409. Judge0 submission rejection returns 422, upstream failures 502, missing configuration 503 and deadline expiry 504. Compiler and runtime diagnostics are execution results, returned with HTTP 200.
 
-The browser opens `/ws/room?roomId=<id>&token=<jwt>` on the same origin. Use WSS under HTTPS. The Spring interceptor validates the upgrade. A second socket for the same member closes with code 4001. Room end closes sockets with 4000. Never log the query string.
+The browser opens `/ws/room?roomId=<id>&token=<jwt>` on the same origin. Use WSS under HTTPS. The Spring interceptor validates the upgrade. A second socket for the same member closes with code 4001. Room end closes sockets with 4000. Room deletion closes them with 4002 and returns clients to the dashboard. Never log the query string.
 
 | Type | Payload in data |
 |---|---|
