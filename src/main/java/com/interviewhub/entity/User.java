@@ -15,6 +15,9 @@ public class User {
     private String passwordHash;
     @Enumerated(EnumType.STRING)
     private Role role;
+    // Only the database operator can grant directory access. Signup never writes this flag.
+    @Column(name = "is_admin", insertable = false, updatable = false)
+    private boolean admin;
 
     public User(String name, String email, String passwordHash, Role role) {
         this.name = name;
