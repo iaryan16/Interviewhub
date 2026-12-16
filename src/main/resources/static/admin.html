@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Users · InterviewHub</title>
+  <title>Admin · InterviewHub</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/admin.css">
   <script type="module" src="/js/admin.js"></script>
 </head>
 <body>
@@ -26,8 +27,14 @@
   </header>
   <main class="wrap dashboard">
     <div class="dashboard-head">
-      <h1>Users</h1>
-      <div class="field">
+      <h1>Administration</h1>
+    </div>
+    <div class="directory-tools">
+      <nav aria-label="Administration">
+        <a href="/admin.html" id="users">Users</a>
+        <a href="/admin.html?view=rooms" id="rooms">Rooms</a>
+      </nav>
+      <div class="field" id="role-filter" hidden>
         <select id="filter" aria-label="Filter by role" disabled>
           <option value="">All roles</option>
           <option value="INTERVIEWER">Interviewers</option>
@@ -37,19 +44,34 @@
       </div>
     </div>
     <div role="alert"></div>
-    <section class="history" aria-label="User directory">
+    <section class="history" aria-label="Directory">
       <table hidden>
-        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+        <thead><tr></tr></thead>
         <tbody></tbody>
       </table>
       <div class="pagination">
-        <p role="status">Loading users…</p>
+        <p id="summary" role="status">Loading…</p>
         <div id="controls" hidden>
           <button id="prev" class="btn secondary">Previous</button>
           <button id="next" class="btn secondary">Next</button>
         </div>
       </div>
     </section>
+    <p id="notice" role="status"></p>
   </main>
+  <dialog aria-labelledby="confirm-title" aria-describedby="impact">
+    <form id="confirmation">
+      <h2 id="confirm-title"></h2>
+      <p id="impact"></p>
+      <label id="cascade" hidden>
+        <input type="checkbox" required disabled>
+        <span>Also delete the linked rooms and their feedback for both participants.</span>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="cancel" class="btn secondary" autofocus>Cancel</button>
+        <button type="submit" id="confirm" class="btn destructive"></button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

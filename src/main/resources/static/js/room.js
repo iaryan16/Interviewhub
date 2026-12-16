@@ -72,6 +72,7 @@ async function enter() {
   }
   function closed(event) {
     stop();
+    if (event.code === 4002) return location.replace('/dashboard.html');
     if (event.code === 4000) return location.reload();
     status.dataset.state = 'disconnected';
     status.textContent = event.code === 4001 ? 'Already open in another tab' : 'Disconnected · reload to rejoin';

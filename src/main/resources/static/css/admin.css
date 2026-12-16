@@ -1,0 +1,24 @@
+.directory-tools, .directory-tools nav, .dialog-actions { display: flex; align-items: center; gap: 10px }
+.directory-tools { justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; min-height: 43px }
+.directory-tools nav { border-bottom: 1px solid var(--line); gap: 20px }
+.directory-tools a { color: var(--muted); font-weight: 600; padding: 9px 3px; border-bottom: 2px solid transparent }
+.directory-tools a[aria-current], .directory-tools a:hover { color: var(--link); border-color: currentColor }
+.remove { color: var(--danger); font-weight: 600; padding: 7px 10px; margin: -7px -10px; border-radius: 5px }
+.remove:hover, .remove:focus-visible { background: var(--danger-bg) }
+#notice { margin-top: 14px; color: var(--success); overflow-wrap: anywhere }
+dialog {
+  color: var(--text); background: var(--surface); width: min(430px, 100% - 32px);
+  border: 1px solid var(--line); border-radius: 12px; padding: 24px;
+  box-shadow: 0 16px 48px #0003; overflow-wrap: anywhere;
+}
+dialog::backdrop { background: rgb(7 12 21 / 60%) }
+#impact { margin-top: 10px; line-height: 1.6 }
+#cascade { display: flex; gap: 9px; margin-top: 18px; cursor: pointer }
+#cascade input { flex: none; margin: 4px 0 0; align-self: flex-start; accent-color: var(--accent) }
+.dialog-actions { justify-content: flex-end; margin-top: 24px }
+.destructive { background: #b82535; color: white }
+.destructive:hover:not(:disabled) { background: #a1202e }
+@media (max-width: 700px) {
+  td:nth-child(5) { grid-area: 3 / 2 }
+  .directory-tools .field select { padding-left: 9px; padding-right: 32px; font-size: 14px }
+}
