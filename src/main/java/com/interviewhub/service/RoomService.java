@@ -60,6 +60,12 @@ public class RoomService {
         return RoomResponse.from(room);
     }
 
+    public boolean canConnect(long id, UserPrincipal user) {
+        return rooms.findById(id)
+                .filter(room -> room.contains(user.id()) && room.getStatus() != RoomStatus.ENDED)
+                .isPresent();
+    }
+
     @Transactional
     public RoomResponse end(long id, UserPrincipal user) {
         requireRole(user, Role.INTERVIEWER);

@@ -2,7 +2,6 @@ package com.interviewhub.websocket;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.interviewhub.entity.RoomStatus;
 import com.interviewhub.service.RoomService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -22,9 +21,9 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        // Room end can commit between the HTTP check and WebSocket registration.
-        registry.connect(session, () -> rooms.get(RoomSessionRegistry.roomId(session),
-                RoomSessionRegistry.user(session)).status() != RoomStatus.ENDED);
+        // An end or deletion can commit between the HTTP check and socket registration.
+        registry.connect(session, () -> rooms.canConnect(RoomSessionRegistry.roomId(session),
+                RoomSessionRegistry.user(session)));
     }
 
     @Override

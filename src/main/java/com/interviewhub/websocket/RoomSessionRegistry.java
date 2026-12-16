@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interviewhub.dto.execution.RunResponse;
 import com.interviewhub.security.UserPrincipal;
+import com.interviewhub.service.AdminRoomService.RoomsDeleted;
 import com.interviewhub.service.RoomService.RoomEnded;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -99,8 +100,18 @@ public class RoomSessionRegistry {
     // An end that rolled back must never evict the participants.
     @TransactionalEventListener
     public void ended(RoomEnded event) {
-        var members = sessions.remove(event.id());
-        if (members != null) members.forEach(s -> close(s, new CloseStatus(4000, "Room ended")));
+        closeRoom(event.id(), new CloseStatus(4000, "Room ended"));
+    }
+
+    @TransactionalEventListener
+    public void deleted(RoomsDeleted event) {
+        var status = new CloseStatus(4002, "Room deleted");
+        event.ids().forEach(id -> closeRoom(id, status));
+    }
+
+    private void closeRoom(long id, CloseStatus status) {
+        var members = sessions.remove(id);
+        if (members != null) members.forEach(s -> close(s, status));
     }
 
     private void send(WebSocketSession session, TextMessage message) {
